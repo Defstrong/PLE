@@ -103,7 +103,15 @@ public sealed class Knowledge : BaseEntity
         Status = KnowledgeStatus.Active;
     }
     
-    //TODO: Закончить измениния подхода разделения коллекции на ToRemove/ToAdd
+    // Unit test scenarios:
+    // 1) If Knowledge not Active  ->  InvalidOperationException("Knowledge should be Active or Draft")
+    // 2) If Knowledge not Draft ->  InvalidOperationException("Knowledge should be Active or Draft")
+    // 3) If status = Draft. Add raw source -> _rawSources + 1 raw source (direct);
+    // 4) If status != Draft. Add raw source -> check _rawSources not change (.
+    //
+    // 5) If status == Active. Add raw source where we don't have it in ToRemove -> ToAdd + 1 source;
+    // 6) If status == Active. Add raw source where we have it in ToRemove -> ToRemove - 1 source;
+    // 7) RawSource = null. ArgumentNullException;
     public void AddRawSource(RawSource rawSource)
     {
         CheckAvailableStatusForEdit();
@@ -112,22 +120,24 @@ public sealed class Knowledge : BaseEntity
 
         switch (Status)
         {
-            case KnowledgeStatus.Active:
-                AddSourceIfActiveStatus(rawSource);
+            case KnowledgeStatus.Active: // complete implementation
+                AddRawSourceActiveStatus(rawSource);
                 break;
-            case KnowledgeStatus.Draft:
-                AddSourceIfDraftStatus(rawSource);
+            case KnowledgeStatus.Draft: // complete implementation
+                AddRawSourceDraftStatus(rawSource);
                 break;
             default:
                 throw new InvalidOperationException("Knowledge should be Active or Draft");
         }
+
+        return;
         
-        void AddSourceIfDraftStatus(RawSource source)
+        void AddRawSourceDraftStatus(RawSource source)
         {
             _rawSources.Add(source);
         }
     
-        void AddSourceIfActiveStatus(RawSource source)
+        void AddRawSourceActiveStatus(RawSource source)
         {
             EditDraft ??= new EditDraft();
 
@@ -136,14 +146,14 @@ public sealed class Knowledge : BaseEntity
                 EditDraft = EditDraft with
                 {
                     RawSourcesToRemove = EditDraft.RawSourcesToRemove 
-                        .Where(rs => !rs.Equals(source)).ToList()
+                        .Where(rs => !rs.Id.Equals(source.Id)).ToList()
                 };
             }
             else
             {
                 EditDraft = EditDraft with
                 {
-                    RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove, source]
+                    RawSourcesToAdd = [.. EditDraft.RawSourcesToAdd, source]
                 };
             }
         }
@@ -206,15 +216,16 @@ public sealed class Knowledge : BaseEntity
     /// </summary>
     /// <param name="editDraft"></param>
     // TODO: Add checker "if we don't have changes throw exception"
+    // Change method for split list (add, remove) in EditDraft
     public void ApplyEditDraft(EditDraft editDraft)
     {
-        CheckActiveStatus();
-        
-        Title = editDraft.Title ?? Title;
-        CoreIdea = editDraft.CoreIdea ?? CoreIdea;
-        Content = editDraft.Content ?? Content;
-        WhenUsefull = editDraft.WhenUserfull ?? WhenUsefull;
-        RawSources = editDraft.RawSources ?? RawSources;
+        // CheckActiveStatus();
+        //
+        // Title = editDraft.Title ?? Title;
+        // CoreIdea = editDraft.CoreIdea ?? CoreIdea;
+        // Content = editDraft.Content ?? Content;
+        // WhenUsefull = editDraft.WhenUserfull ?? WhenUsefull;
+        // RawSources = editDraft.RawSources ?? RawSources;
     }
 
     public void CancleEditDraft()

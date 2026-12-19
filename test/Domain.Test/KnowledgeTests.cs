@@ -1,6 +1,7 @@
 using Xunit;
-using Domain.Entities.Aggregates;
 using Domain.Enums;
+using Domain.Entities;
+using Domain.Entities.Aggregates;
 
 namespace Domain.Test;
 
@@ -10,7 +11,7 @@ public class KnowledgeTests
     [InlineData(KnowledgeStatus.Undefined)]
     [InlineData(KnowledgeStatus.Archived)]
     [InlineData(KnowledgeStatus.InProcess)]
-    public void ApplyMirorEdit_WithIncorrectArgument_InvalidOperationException(KnowledgeStatus status)
+    public void ApplyMinorEdit_WithIncorrectArgument_InvalidOperationException(KnowledgeStatus status)
     {
         // Arrange
         string defaultText = "Hello";
@@ -28,7 +29,7 @@ public class KnowledgeTests
     [Theory]
     [InlineData(KnowledgeStatus.Active)]
     [InlineData(KnowledgeStatus.Draft)]
-    public void ApplyMirrorEdit_WithCorrectArgument_Success(KnowledgeStatus status)
+    public void ApplyMinorEdit_WithCorrectArgument_Success(KnowledgeStatus status)
     {
         // Arrange
         string defaultText = "Hello";
@@ -42,5 +43,60 @@ public class KnowledgeTests
         // Assert
         Assert.Equal(knowledge.Title, defaultText);
         Assert.Equal(knowledge.CoreIdea, defaultText);
+    }
+
+    // 1) If Knowledge not Active  ->  InvalidOperationException("Knowledge should be Active or Draft")
+    // 2) If Knowledge not Draft ->  InvalidOperationException("Knowledge should be Active or Draft")
+    [Theory]
+    [InlineData(KnowledgeStatus.Undefined)]
+    [InlineData(KnowledgeStatus.Archived)]
+    [InlineData(KnowledgeStatus.InProcess)]
+    public void AddRawSource_WithIncorrectArgument_InvalidOperationException(KnowledgeStatus status)
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+
+        // Act
+        var act = () => knowledge.AddRawSource(newRawSource);
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
+    }
+    
+    // Unit test scenarios:
+    // 3) If status = Draft. Add raw source -> _rawSources + 1 raw source (direct);
+    // 4) If status != Draft. Add raw source -> check _rawSources not change.
+    //
+    // 5) If status == Active. Add raw source where we don't have it in ToRemove -> ToAdd + 1 source;
+    // 6) If status == Active. Add raw source where we have it in ToRemove -> ToRemove - 1 source;
+    
+    [Theory]
+    [InlineData(KnowledgeStatus.Draft)]
+    public void AddRawSource_WithCorrectArgument_InvalidOperationException(KnowledgeStatus status)
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+
+        // Act
+        knowledge.AddRawSource(newRawSource);
+
+        // Assert
+        Assert.Contains(newRawSource, knowledge.RawSources);
     }
 }

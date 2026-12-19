@@ -3,8 +3,10 @@ namespace Domain.Enums;
 public enum KnowledgeStatus
 {
     Undefined,
-    Draft,
     InProcess,
+    
     Active,
+    Draft,
+    
     Archived,
 }
