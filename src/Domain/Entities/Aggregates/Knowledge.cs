@@ -103,27 +103,18 @@ public sealed class Knowledge : BaseEntity
         Status = KnowledgeStatus.Active;
     }
     
-    // Unit test scenarios:
-    // 1) If Knowledge not Active  ->  InvalidOperationException("Knowledge should be Active or Draft")
-    // 2) If Knowledge not Draft ->  InvalidOperationException("Knowledge should be Active or Draft")
-    // 3) If status = Draft. Add raw source -> _rawSources + 1 raw source (direct);
-    // 4) If status != Draft. Add raw source -> check _rawSources not change (.
-    //
-    // 5) If status == Active. Add raw source where we don't have it in ToRemove -> ToAdd + 1 source;
-    // 6) If status == Active. Add raw source where we have it in ToRemove -> ToRemove - 1 source;
-    // 7) RawSource = null. ArgumentNullException;
+    // Completed
+    // TODO: сделать валидация дублей
     public void AddRawSource(RawSource rawSource)
     {
-        CheckAvailableStatusForEdit();
-        
         ArgumentNullException.ThrowIfNull(rawSource);
 
         switch (Status)
         {
-            case KnowledgeStatus.Active: // complete implementation
+            case KnowledgeStatus.Active:
                 AddRawSourceActiveStatus(rawSource);
                 break;
-            case KnowledgeStatus.Draft: // complete implementation
+            case KnowledgeStatus.Draft:
                 AddRawSourceDraftStatus(rawSource);
                 break;
             default:
@@ -134,6 +125,9 @@ public sealed class Knowledge : BaseEntity
         
         void AddRawSourceDraftStatus(RawSource source)
         {
+            if (_rawSources.Any(raw => raw.Id == source.Id))
+                return;
+            
             _rawSources.Add(source);
         }
     
@@ -141,7 +135,7 @@ public sealed class Knowledge : BaseEntity
         {
             EditDraft ??= new EditDraft();
 
-            if (EditDraft.RawSourcesToRemove.Contains(source))
+            if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == source.Id))
             {
                 EditDraft = EditDraft with
                 {
@@ -174,6 +168,8 @@ public sealed class Knowledge : BaseEntity
             default:
                 throw new InvalidOperationException("Knowledge should be Active or Draft");
         }
+
+        return;
         
         void RemoveSourceIfDraftStatus(RawSource source)
         {

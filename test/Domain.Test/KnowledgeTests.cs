@@ -51,7 +51,7 @@ public class KnowledgeTests
     [InlineData(KnowledgeStatus.Undefined)]
     [InlineData(KnowledgeStatus.Archived)]
     [InlineData(KnowledgeStatus.InProcess)]
-    public void AddRawSource_WithIncorrectArgument_InvalidOperationException(KnowledgeStatus status)
+    public void AddRawSource_WithIncorrectStatus_InvalidOperationException(KnowledgeStatus status)
     {
         // Arrange
         // Create Knowledge
@@ -62,7 +62,6 @@ public class KnowledgeTests
 
         // Create raw source
         RawSource newRawSource = RawSource.Create(defaultText);
-
 
         // Act
         var act = () => knowledge.AddRawSource(newRawSource);
@@ -71,16 +70,10 @@ public class KnowledgeTests
         Assert.Throws<InvalidOperationException>(act);
     }
     
-    // Unit test scenarios:
     // 3) If status = Draft. Add raw source -> _rawSources + 1 raw source (direct);
-    // 4) If status != Draft. Add raw source -> check _rawSources not change.
-    //
-    // 5) If status == Active. Add raw source where we don't have it in ToRemove -> ToAdd + 1 source;
-    // 6) If status == Active. Add raw source where we have it in ToRemove -> ToRemove - 1 source;
-    
     [Theory]
     [InlineData(KnowledgeStatus.Draft)]
-    public void AddRawSource_WithCorrectArgument_InvalidOperationException(KnowledgeStatus status)
+    public void AddRawSource_WithCorrectStatus_KnowledgeRawSourceIsNotEmpty(KnowledgeStatus status)
     {
         // Arrange
         // Create Knowledge
@@ -92,11 +85,77 @@ public class KnowledgeTests
         // Create raw source
         RawSource newRawSource = RawSource.Create(defaultText);
 
-
         // Act
         knowledge.AddRawSource(newRawSource);
 
         // Assert
         Assert.Contains(newRawSource, knowledge.RawSources);
+    }
+    
+    // 4) If status = Active. Add raw source -> check _rawSources not change. EditDraft.ToAdd changed.
+    [Theory]
+    [InlineData(KnowledgeStatus.Active)]
+    public void AddRawSource_WithActiveStatus_KnowledgeEditDraftToAddChanged(KnowledgeStatus status)
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Act
+        knowledge.AddRawSource(newRawSource);
+
+        // Assert
+        Assert.DoesNotContain(newRawSource, knowledge.RawSources);
+        Assert.Contains(newRawSource, knowledge.EditDraft!.RawSourcesToAdd);
+    }
+    
+    // 5) If status == Active. Add raw source where we have it in ToRemove -> ToRemove - 1 source;
+    [Fact]
+    public void AddRawSource_WithActiveStatus_KnowledgeEditDraftToRemoveChanged()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+        knowledge.AddRawSource(newRawSource);
+
+        // change knowledge status to test Edit Draft
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+        
+        // Act
+        knowledge.RemoveRawSource(newRawSource);
+        knowledge.AddRawSource(newRawSource);
+
+        // Assert
+        Assert.Empty(knowledge.EditDraft!.RawSourcesToAdd);
+        Assert.Empty(knowledge.EditDraft!.RawSourcesToRemove);
+    }
+
+    // Unit test scenarios:
+    //
+    // 6) RawSource = null. ArgumentNullException;
+    
+    [Fact]
+    public void AddRawSource_WithNullRawSource_ArgumentNullException()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        
+        // Act
+        var act = () => knowledge.AddRawSource(null!);
+
+        // Assert
+        Assert.Throws<ArgumentNullException>(act);
     }
 }
