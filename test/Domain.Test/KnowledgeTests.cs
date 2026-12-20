@@ -18,14 +18,14 @@ public class KnowledgeTests
         Knowledge knowledge = Knowledge.Create(defaultText, defaultText, new());
         var statusProperty = typeof(Knowledge).GetProperty("Status");
         statusProperty!.SetValue(knowledge, status);
-        
+
         // Act
         var act = () => knowledge.MinorEdit(defaultText);
-        
+
         // Assert
         Assert.Throws<InvalidOperationException>(act);
     }
-    
+
     [Theory]
     [InlineData(KnowledgeStatus.Active)]
     [InlineData(KnowledgeStatus.Draft)]
@@ -36,10 +36,10 @@ public class KnowledgeTests
         Knowledge knowledge = Knowledge.Create(defaultText, defaultText, new());
         var statusProperty = typeof(Knowledge).GetProperty("Status");
         statusProperty!.SetValue(knowledge, status);
-        
+
         // Act
         knowledge.MinorEdit(defaultText);
-        
+
         // Assert
         Assert.Equal(knowledge.Title, defaultText);
         Assert.Equal(knowledge.CoreIdea, defaultText);
@@ -69,7 +69,7 @@ public class KnowledgeTests
         // Assert
         Assert.Throws<InvalidOperationException>(act);
     }
-    
+
     // 3) If status = Draft. Add raw source -> _rawSources + 1 raw source (direct);
     [Theory]
     [InlineData(KnowledgeStatus.Draft)]
@@ -91,7 +91,7 @@ public class KnowledgeTests
         // Assert
         Assert.Contains(newRawSource, knowledge.RawSources);
     }
-    
+
     // 4) If status = Active. Add raw source -> check _rawSources not change. EditDraft.ToAdd changed.
     [Theory]
     [InlineData(KnowledgeStatus.Active)]
@@ -114,7 +114,7 @@ public class KnowledgeTests
         Assert.DoesNotContain(newRawSource, knowledge.RawSources);
         Assert.Contains(newRawSource, knowledge.EditDraft!.RawSourcesToAdd);
     }
-    
+
     // 5) If status == Active. Add raw source where we have it in ToRemove -> ToRemove - 1 source;
     [Fact]
     public void AddRawSource_WithActiveStatus_KnowledgeEditDraftToRemoveChanged()
@@ -130,7 +130,7 @@ public class KnowledgeTests
 
         // change knowledge status to test Edit Draft
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
-        
+
         // Act
         knowledge.RemoveRawSource(newRawSource);
         knowledge.AddRawSource(newRawSource);
@@ -141,7 +141,7 @@ public class KnowledgeTests
     }
 
     // 6) RawSource = null. ArgumentNullException;
-    
+
     [Fact]
     public void AddRawSource_WithNullRawSource_ArgumentNullException()
     {
@@ -149,14 +149,14 @@ public class KnowledgeTests
         string defaultText = "Hello";
         Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
-        
+
         // Act
         var act = () => knowledge.AddRawSource(null!);
 
         // Assert
         Assert.Throws<ArgumentNullException>(act);
     }
-    
+
     // 7) Add raw source which excepted in _rawSource -> nothing because that is duplicate
     [Fact]
     public void AddSameRawSourceTwoTimes_WithActiveStatus_AddRawSourceHaveOneEntity()
@@ -169,7 +169,7 @@ public class KnowledgeTests
 
         // create raw source
         RawSource newRawSource = RawSource.Create(defaultText);
-        
+
         // Act
         // first time
         knowledge.AddRawSource(newRawSource);
@@ -179,7 +179,7 @@ public class KnowledgeTests
         // Assert
         Assert.Single(knowledge.EditDraft!.RawSourcesToAdd, newRawSource);
     }
-    
+
     [Fact]
     public void AddSameRawSourceTwoTimes_WithDraftStatus_AddRawSourceHaveOneEntity()
     {
@@ -190,7 +190,7 @@ public class KnowledgeTests
 
         // create raw source
         RawSource newRawSource = RawSource.Create(defaultText);
-        
+
 
         // Act
         // first time
@@ -201,8 +201,8 @@ public class KnowledgeTests
         // Assert
         Assert.Single(knowledge.RawSources, newRawSource);
     }
-    
-    // 1) Status not Draft and not Active -> InvalidOperationException 
+
+    // 1) Status not Draft and not Active -> InvalidOperationException
     [Theory]
     [InlineData(KnowledgeStatus.Undefined)]
     [InlineData(KnowledgeStatus.Archived)]
@@ -225,7 +225,7 @@ public class KnowledgeTests
         // Assert
         Assert.Throws<InvalidOperationException>(act);
     }
-    
+
     // 2) Status = Draft -> Remove raw from _rawSource directly
     [Fact]
     public void RemoveRawSource_WithDraftStatus_RemoveRawFromRawSourceDirectly()
@@ -237,7 +237,7 @@ public class KnowledgeTests
 
         // Create raw source
         RawSource newRawSource = RawSource.Create(defaultText);
-        
+
         // Add to remove it
         knowledge.AddRawSource(newRawSource);
 
@@ -249,9 +249,9 @@ public class KnowledgeTests
         act();
         Assert.Empty(knowledge.RawSources);
     }
-    
-    
-    // 3) Status = Active -> when we don't have raw A -> change nothing 
+
+
+    // 3) Status = Active -> when we don't have raw A -> change nothing
     [Fact]
     public void RemoveNonExistentRawSource_WithActiveStatus_ChangeNothing()
     {
@@ -296,7 +296,7 @@ public class KnowledgeTests
         Assert.Single(knowledge.EditDraft!.RawSourcesToRemove);
         Assert.Single(knowledge.RawSources, newRawSource);
     }
-    
+
     // 6) Status = Active -> when we have raw A in EditDraft.ToAdd -> EditDraft.ToAdd - 1, _rawSource not changed
     [Fact]
     public void RemoveInToAddExistingRawSource_WithActiveStatus_EditDraftToAddIsEmpty()
@@ -322,7 +322,7 @@ public class KnowledgeTests
         act();
         Assert.Empty(knowledge.EditDraft!.RawSourcesToAdd);
     }
-    
+
     // 7) Status = * -> argument = null -> ArgumentNullException
     [Theory]
     [InlineData(KnowledgeStatus.Undefined)]
@@ -345,8 +345,8 @@ public class KnowledgeTests
         // Assert
         Assert.Throws<ArgumentNullException>(act);
     }
-    
-    // 8) Status = Active -> when we have raw A in ToRemove -> change nothing 
+
+    // 8) Status = Active -> when we have raw A in ToRemove -> change nothing
     [Fact]
     public void RemoveExistentRawSourceInToRemove_WithActiveStatus_ChangeNothing()
     {

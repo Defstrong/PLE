@@ -24,6 +24,6 @@ public class BaseEntity
             return _createdAt;
         }
     }
-    
+
     public DateTime UpdatedAt { get; set; }
 }

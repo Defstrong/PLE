@@ -6,7 +6,7 @@ public sealed class Knowledge : BaseEntity
 {
     private List<string> _content = [];
     private List<RawSource> _rawSources = [];
-    
+
     private Knowledge(string title, string coreIdea, List<string> content)
     {
         Title = title;
@@ -14,9 +14,9 @@ public sealed class Knowledge : BaseEntity
         Content = content;
         Status = KnowledgeStatus.Draft;
     }
-    
+
     public string Title { get; private set; }
-    
+
     public string CoreIdea { get; private set; }
 
     /// <summary>
@@ -29,15 +29,15 @@ public sealed class Knowledge : BaseEntity
         get => _content;
         private set => _content = value.ToList();
     }
-    
+
     /// <summary>
     ///     Knowledge status for example Archive,
     ///     Draft, Active, InProcess (AI computing or similar things).
     /// </summary>
     public KnowledgeStatus Status { get; private set; }
-    
+
     public string WhenUsefull { get; private set; }
-    
+
     /// <summary>
     ///     Edit draft with breaking changes.
     /// </summary>
@@ -61,7 +61,7 @@ public sealed class Knowledge : BaseEntity
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(coreIdea);
         ArgumentNullException.ThrowIfNull(content);
-        
+
         return new Knowledge(title, coreIdea, content);
     }
 
@@ -75,23 +75,23 @@ public sealed class Knowledge : BaseEntity
     public void MinorEdit(string? title = null, string? coreIdea = null, List<string>? content = null)
     {
         CheckAvailableStatusForEdit();
-        
+
         if(title?.Trim().Length == 0)
             throw new ArgumentException("Title must not be empty or should be null");
         if(coreIdea?.Trim().Length == 0)
             throw new ArgumentException("Core idea must not be empty or should be null");
         if(content?.Count == 0)
             throw new ArgumentException("Content must not be empty or should be null");
-        
+
         Title = title ?? Title;
         CoreIdea = coreIdea ?? CoreIdea;
         Content = content ?? Content;
     }
-    
+
     public void Archived()
     {
         CheckActiveStatus();
-        
+
         Status = KnowledgeStatus.Archived;
     }
 
@@ -99,10 +99,10 @@ public sealed class Knowledge : BaseEntity
     {
         if (Status != KnowledgeStatus.Archived)
             throw new InvalidOperationException("That is not archived");
-        
+
         Status = KnowledgeStatus.Active;
     }
-    
+
     // Completed
     public void AddRawSource(RawSource rawSource)
     {
@@ -121,15 +121,15 @@ public sealed class Knowledge : BaseEntity
         }
 
         return;
-        
+
         void AddRawSourceDraftStatus(RawSource source)
         {
             if (_rawSources.Any(raw => raw.Id == source.Id))
                 return;
-            
+
             _rawSources.Add(source);
         }
-    
+
         // 1) Add raw source which excepted in _rawSource -> nothing because that is duplicate
         void AddRawSourceActiveStatus(RawSource source)
         {
@@ -169,17 +169,17 @@ public sealed class Knowledge : BaseEntity
         }
 
         return;
-        
+
         void RemoveSourceIfDraftStatus(RawSource source)
         {
             _rawSources.Remove(_rawSources.FirstOrDefault(raw => raw.Id == source.Id)!);
         }
-    
+
         // TODO: Сделать проверку: не позволять удалить последний эелемент. At least one raw source;
         void RemoveSourceIfActiveStatus(RawSource source)
         {
             EditDraft ??= new EditDraft();
-            
+
             if (EditDraft.RawSourcesToAdd.Any(raw => raw.Id == source.Id))
             {
                 EditDraft = EditDraft with
@@ -192,7 +192,7 @@ public sealed class Knowledge : BaseEntity
             {
                 if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == source.Id))
                     return;
-                
+
                 EditDraft = EditDraft with
                 {
                     RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove, source]
@@ -200,16 +200,16 @@ public sealed class Knowledge : BaseEntity
             }
         }
     }
-    
+
     public void SaveEditDraft(EditDraft editDraft)
     {
         CheckActiveStatus();
-        
+
         ArgumentNullException.ThrowIfNull(editDraft);
-        
+
         EditDraft = editDraft;
     }
-    
+
     /// <summary>
     ///     Apply minor changes.
     /// </summary>
@@ -230,10 +230,10 @@ public sealed class Knowledge : BaseEntity
     public void CancleEditDraft()
     {
         CheckActiveStatus();
-        
+
         EditDraft = null;
     }
-    
+
     /// <summary>
     ///     From Draft to clear knowledge
     /// </summary>
@@ -248,16 +248,16 @@ public sealed class Knowledge : BaseEntity
             throw new InvalidOperationException($"{nameof(CoreIdea)} must not be empty");
         if(Content?.Count == 0)
             throw new InvalidOperationException($"{nameof(Content)} must not be empty");
-        
+
         Status = KnowledgeStatus.Active;
     }
-    
+
     private void CheckActiveStatus()
     {
         if(Status != KnowledgeStatus.Active)
             throw new InvalidOperationException("That is not active");
     }
-    
+
     private void CheckAvailableStatusForEdit()
     {
         if (Status is not KnowledgeStatus.Active and not KnowledgeStatus.Draft)

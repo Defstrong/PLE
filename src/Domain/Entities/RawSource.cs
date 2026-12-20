@@ -9,7 +9,7 @@ public sealed class RawSource : BaseEntity
 
         Text = text;
     }
-    
+
     private readonly List<string> _filePaths = new();
     public string Text { get; private set; }
     public IReadOnlyCollection<string> FilePaths => _filePaths.AsReadOnly();
@@ -17,10 +17,10 @@ public sealed class RawSource : BaseEntity
     public static RawSource Create(string text, List<string>? files = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
-        
+
         if(files == null)
             return new (text);
-        
+
         return new (text, files);
     }
 }
