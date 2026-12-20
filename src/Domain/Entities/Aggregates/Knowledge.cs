@@ -23,11 +23,10 @@ public sealed class Knowledge : BaseEntity
     ///     Knowledge content for example text (.md),
     ///     files, pictures (jpg, png etc.) (but just path of those).
     /// </summary>
-    // TODO: Create private property and change List to IReadonlyCollection
     public IReadOnlyCollection<string> Content
     {
         get => _content;
-        private set => _content = value.ToList();
+        private set => _content = [ .. value];
     }
 
     /// <summary>
@@ -36,7 +35,7 @@ public sealed class Knowledge : BaseEntity
     /// </summary>
     public KnowledgeStatus Status { get; private set; }
 
-    public string WhenUsefull { get; private set; }
+    public string WhenUsefully { get; private set; }
 
     /// <summary>
     ///     Edit draft with breaking changes.
@@ -46,11 +45,10 @@ public sealed class Knowledge : BaseEntity
     /// <summary>
     ///     Raw sources from that we make clear knowledge.
     /// </summary>
-    // TODO: Create private property and change List to IReadonlyCollection
     public IReadOnlyCollection<RawSource> RawSources
     {
         get => _rawSources;
-        private set => _rawSources = value.ToList();
+        private set => _rawSources = [.. value];
     }
 
     /// <summary>
@@ -72,6 +70,7 @@ public sealed class Knowledge : BaseEntity
     /// <param name="coreIdea"></param>
     /// <param name="content"></param>
     /// <exception cref="ArgumentException"></exception>
+    // TODO: Придумать как быть этим методом так как оно может с легкостью обойти Major edits;
     public void MinorEdit(string? title = null, string? coreIdea = null, List<string>? content = null)
     {
         CheckAvailableStatusForEdit();
@@ -130,7 +129,6 @@ public sealed class Knowledge : BaseEntity
             _rawSources.Add(source);
         }
 
-        // 1) Add raw source which excepted in _rawSource -> nothing because that is duplicate
         void AddRawSourceActiveStatus(RawSource source)
         {
             EditDraft ??= new EditDraft();
@@ -138,8 +136,7 @@ public sealed class Knowledge : BaseEntity
             {
                 EditDraft = EditDraft with
                 {
-                    RawSourcesToRemove = EditDraft.RawSourcesToRemove
-                        .Where(rs => !rs.Id.Equals(source.Id)).ToList()
+                    RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove.Where(rs => !rs.Id.Equals(source.Id))]
                 };
             }
             else if(_rawSources.Any(raw => raw.Id == source.Id) || EditDraft.RawSourcesToAdd.All(raw => raw.Id != source.Id))
@@ -152,6 +149,7 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    // Completed
     public void RemoveRawSource(RawSource rawSource)
     {
         ArgumentNullException.ThrowIfNull(rawSource);
@@ -184,8 +182,7 @@ public sealed class Knowledge : BaseEntity
             {
                 EditDraft = EditDraft with
                 {
-                    RawSourcesToAdd = EditDraft.RawSourcesToAdd
-                        .Where(raw => !raw.Id.Equals(source.Id)).ToList()
+                    RawSourcesToAdd = [.. EditDraft.RawSourcesToAdd .Where(raw => !raw.Id.Equals(source.Id))]
                 };
             }
             else  if (_rawSources.Any(raw => raw.Id == source.Id))
@@ -201,30 +198,60 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
-    public void SaveEditDraft(EditDraft editDraft)
+    // TODO: подумать над реализацией и идеей
+    // public void SaveEditDraft(EditDraft editDraft)
+    // {
+    //     CheckActiveStatus();
+    //
+    //     ArgumentNullException.ThrowIfNull(editDraft);
+    //
+    //     EditDraft = editDraft;
+    // }
+
+    /// <summary>
+    ///     Apply breaking changes.
+    /// </summary>
+
+    public void ApplyEditDraft()
     {
         CheckActiveStatus();
 
-        ArgumentNullException.ThrowIfNull(editDraft);
+        if(EditDraft is null)
+            throw new InvalidOperationException($"No changes to apply");
 
-        EditDraft = editDraft;
-    }
+        if(EditDraft.IsEmpty())
+            throw new InvalidOperationException($"No changes to apply");
 
-    /// <summary>
-    ///     Apply minor changes.
-    /// </summary>
-    /// <param name="editDraft"></param>
-    // TODO: Add checker "if we don't have changes throw exception"
-    // Change method for split list (add, remove) in EditDraft
-    public void ApplyEditDraft(EditDraft editDraft)
-    {
-        // CheckActiveStatus();
-        //
-        // Title = editDraft.Title ?? Title;
-        // CoreIdea = editDraft.CoreIdea ?? CoreIdea;
-        // Content = editDraft.Content ?? Content;
-        // WhenUsefull = editDraft.WhenUserfull ?? WhenUsefull;
-        // RawSources = editDraft.RawSources ?? RawSources;
+        ApplyContent();
+        ApplyRawSources();
+        Title = EditDraft.Title ?? Title;
+        CoreIdea = EditDraft.CoreIdea ?? CoreIdea;
+        WhenUsefully = EditDraft.WhenUsefully ?? WhenUsefully;
+
+        return;
+
+        void ApplyRawSources()
+        {
+            _rawSources = [.. _rawSources, .. EditDraft!.RawSourcesToAdd];
+
+            _rawSources =
+            [
+                .. _rawSources
+                    .Where(raw => !EditDraft.RawSourcesToRemove
+                        .Any(toRemove => toRemove.Id.Equals(raw.Id)))
+            ];
+        }
+
+        void ApplyContent()
+        {
+            _content = [.. _content, .. EditDraft!.ContentToAdd];
+
+            _content =
+            [
+                .. _content
+                    .Where(content => !EditDraft.ContentToRemove.Contains(content))
+            ];
+        }
     }
 
     public void CancleEditDraft()

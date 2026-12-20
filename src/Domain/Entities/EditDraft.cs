@@ -11,17 +11,17 @@ public record EditDraft
     /// <summary>
     ///     Just title.
     /// </summary>
-    public string Title { get; init; }
+    public string? Title { get; init; }
 
     /// <summary>
     ///  Core idea of knowledge.
     /// </summary>
-    public string CoreIdea { get; init; }
+    public string? CoreIdea { get; init; }
 
     /// <summary>
     ///     Breaking changes context.
     /// </summary>
-    public string Context { get; init; }
+    public string? Context { get; init; }
 
     /// <summary>
     ///     Knowledge content for example text, files, pictures.
@@ -29,13 +29,13 @@ public record EditDraft
     public IReadOnlyCollection<string> ContentToAdd
     {
         get => _contentToAdd;
-        init => _contentToAdd = value.ToList();
+        init => _contentToAdd = [.. value];
     }
 
     public IReadOnlyCollection<string>  ContentToRemove
     {
         get => _contentToRemove;
-        init => _contentToRemove = value.ToList();
+        init => _contentToRemove = [.. value];
     }
 
     /// <summary>
@@ -44,22 +44,33 @@ public record EditDraft
     public IReadOnlyCollection<RawSource> RawSourcesToAdd
     {
         get => _rawSourcesToAdd;
-        init => _rawSourcesToAdd = value.ToList();
+        init => _rawSourcesToAdd = [.. value];
     }
 
     public IReadOnlyCollection<RawSource> RawSourcesToRemove
     {
         get => _rawSourcesToRemove;
-        init => _rawSourcesToRemove = value.ToList();
+        init => _rawSourcesToRemove = [.. value];
     }
 
     /// <summary>
     ///     Context where I can you this knowledge.
     /// </summary>
-    public string WhenUserfull { get; init; }
+    public string? WhenUsefully { get; init; }
 
     /// <summary>
     ///     Meaning difference from the current version.
     /// </summary>
-    public string MeaningChanges { get; init; }
+    public string? MeaningChanges { get; init; }
+
+    public bool IsEmpty()
+    {
+        return Title is null ||
+               CoreIdea is null ||
+               ContentToAdd.Count +
+               ContentToRemove.Count +
+               RawSourcesToAdd.Count +
+               RawSourcesToRemove.Count == 0 ||
+               WhenUsefully is null;
+    }
 }
