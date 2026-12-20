@@ -368,4 +368,94 @@ public class KnowledgeTests
         // Assert
         Assert.Single(knowledge.EditDraft!.RawSourcesToRemove, newRawSource);
     }
+
+
+    // 1) Status != Active -> InvalidOperationException
+    [Theory]
+    [InlineData(KnowledgeStatus.Undefined)]
+    [InlineData(KnowledgeStatus.Archived)]
+    [InlineData(KnowledgeStatus.Draft)]
+    [InlineData(KnowledgeStatus.InProcess)]
+    public void ApplyEditDraft_IncorrectStatus_InvalidOperationException(KnowledgeStatus status)
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        // Act
+        var act = () => knowledge.ApplyEditDraft;
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act());
+    }
+
+    // 2) Status = Active -> EditDraft is null -> InvalidOperationException
+    [Fact]
+    public void ApplyEditDraft_CorrectStatusEditDraftIsNull_InvalidOperationException()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        // Act
+        var act = () => knowledge.ApplyEditDraft;
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act());
+    }
+
+    // 3) Status = Active -> EditDraft not null but is empty -> InvalidOperationException
+    [Fact]
+    public void ApplyEditDraft_CorrectStatusEditDraftEmptyNotNull_InvalidOperationException()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        knowledge.RemoveRawSource(newRawSource);
+
+        // Act
+        var act = () => knowledge.ApplyEditDraft;
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act());
+    }
+
+    // 4) Status = Active -> EditDraft is not null and not empty -> breaking changes is applied
+    // TODO: дописать этот тест.
+    // [Fact]
+    // public void ApplyEditDraft_CorrectStatusEditDraftEmptyNotNull_InvalidOperationException()
+    // {
+    //     // Arrange
+    //     // Create Knowledge
+    //     string defaultText = "Hello";
+    //     Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+    //     var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+    //
+    //     RawSource newRawSource = RawSource.Create(defaultText);
+    //
+    //     knowledge.AddRawSource(newRawSource);
+    //     statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+    //
+    //     RawSource newRawSource2 = RawSource.Create(defaultText);
+    //     knowledge.AddRawSource(newRawSource2);
+    //     knowledge.RemoveRawSource(newRawSource);
+    //
+    //     // Act
+    //     var act = () => knowledge.ApplyEditDraft;
+    //
+    //     // Assert
+    //     Assert.Throws<InvalidOperationException>(act());
+    // }
 }
