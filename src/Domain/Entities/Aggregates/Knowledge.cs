@@ -104,7 +104,6 @@ public sealed class Knowledge : BaseEntity
     }
     
     // Completed
-    // TODO: сделать валидация дублей
     public void AddRawSource(RawSource rawSource)
     {
         ArgumentNullException.ThrowIfNull(rawSource);
@@ -143,7 +142,7 @@ public sealed class Knowledge : BaseEntity
                         .Where(rs => !rs.Id.Equals(source.Id)).ToList()
                 };
             }
-            else if(_rawSources.Concat(EditDraft.RawSourcesToAdd).All(raw => raw.Id != source.Id))
+            else if(_rawSources.Any(raw => raw.Id == source.Id) || EditDraft.RawSourcesToAdd.All(raw => raw.Id != source.Id))
             {
                 EditDraft = EditDraft with
                 {
@@ -173,23 +172,27 @@ public sealed class Knowledge : BaseEntity
         
         void RemoveSourceIfDraftStatus(RawSource source)
         {
-            _rawSources.Remove(source);
+            _rawSources.Remove(_rawSources.FirstOrDefault(raw => raw.Id == source.Id)!);
         }
     
+        // TODO: Сделать проверку: не позволять удалить последний эелемент. At least one raw source;
         void RemoveSourceIfActiveStatus(RawSource source)
         {
             EditDraft ??= new EditDraft();
             
-            if (EditDraft.RawSourcesToAdd.Contains(source))
+            if (EditDraft.RawSourcesToAdd.Any(raw => raw.Id == source.Id))
             {
                 EditDraft = EditDraft with
                 {
                     RawSourcesToAdd = EditDraft.RawSourcesToAdd
-                        .Where(rs => !rs.Equals(source)).ToList()
+                        .Where(raw => !raw.Id.Equals(source.Id)).ToList()
                 };
             }
-            else
+            else  if (_rawSources.Any(raw => raw.Id == source.Id))
             {
+                if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == source.Id))
+                    return;
+                
                 EditDraft = EditDraft with
                 {
                     RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove, source]

@@ -201,4 +201,171 @@ public class KnowledgeTests
         // Assert
         Assert.Single(knowledge.RawSources, newRawSource);
     }
+    
+    // 1) Status not Draft and not Active -> InvalidOperationException 
+    [Theory]
+    [InlineData(KnowledgeStatus.Undefined)]
+    [InlineData(KnowledgeStatus.Archived)]
+    [InlineData(KnowledgeStatus.InProcess)]
+    public void RemoveRawSource_WithIncorrectStatus_InvalidOperationException(KnowledgeStatus status)
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Act
+        var act = () => knowledge.RemoveRawSource(newRawSource);
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
+    }
+    
+    // 2) Status = Draft -> Remove raw from _rawSource directly
+    [Fact]
+    public void RemoveRawSource_WithDraftStatus_RemoveRawFromRawSourceDirectly()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+        
+        // Add to remove it
+        knowledge.AddRawSource(newRawSource);
+
+        // Act
+        var act = () => knowledge.RemoveRawSource(newRawSource);
+
+        // Assert
+        Assert.Single(knowledge.RawSources, newRawSource);
+        act();
+        Assert.Empty(knowledge.RawSources);
+    }
+    
+    
+    // 3) Status = Active -> when we don't have raw A -> change nothing 
+    [Fact]
+    public void RemoveNonExistentRawSource_WithActiveStatus_ChangeNothing()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Act
+        knowledge.RemoveRawSource(newRawSource);
+
+        // Assert
+        Assert.Empty(knowledge.EditDraft!.RawSourcesToRemove);
+    }
+
+    // 5) Status = Active -> when we have raw A -> EditDraft.ToRemove + 1, _rawSource not changed
+    [Fact]
+    public void RemoveExistingRawSource_WithActiveStatus_EditDraftToRemoveIsNotEmpty()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Add to remove it
+        knowledge.AddRawSource(newRawSource);
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        // Act
+        knowledge.RemoveRawSource(newRawSource);
+
+        // Assert
+        Assert.Single(knowledge.EditDraft!.RawSourcesToRemove);
+        Assert.Single(knowledge.RawSources, newRawSource);
+    }
+    
+    // 6) Status = Active -> when we have raw A in EditDraft.ToAdd -> EditDraft.ToAdd - 1, _rawSource not changed
+    [Fact]
+    public void RemoveInToAddExistingRawSource_WithActiveStatus_EditDraftToAddIsEmpty()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Add to remove it
+        knowledge.AddRawSource(newRawSource);
+
+        // Act
+        var act = () => knowledge.RemoveRawSource(newRawSource);
+
+        // Assert
+        Assert.Single(knowledge.EditDraft!.RawSourcesToAdd, newRawSource);
+        act();
+        Assert.Empty(knowledge.EditDraft!.RawSourcesToAdd);
+    }
+    
+    // 7) Status = * -> argument = null -> ArgumentNullException
+    [Theory]
+    [InlineData(KnowledgeStatus.Undefined)]
+    [InlineData(KnowledgeStatus.Active)]
+    [InlineData(KnowledgeStatus.Archived)]
+    [InlineData(KnowledgeStatus.Draft)]
+    [InlineData(KnowledgeStatus.InProcess)]
+    public void RemoveExistingRawSource_WithActiveStatus_ToRemoveIsNotEmpty(KnowledgeStatus status)
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        // Act
+        var act = () => knowledge.RemoveRawSource(null!);
+
+        // Assert
+        Assert.Throws<ArgumentNullException>(act);
+    }
+    
+    // 8) Status = Active -> when we have raw A in ToRemove -> change nothing 
+    [Fact]
+    public void RemoveExistentRawSourceInToRemove_WithActiveStatus_ChangeNothing()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+        knowledge.AddRawSource(newRawSource);
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        // Act
+        knowledge.RemoveRawSource(newRawSource);
+        knowledge.RemoveRawSource(newRawSource);
+
+        // Assert
+        Assert.Single(knowledge.EditDraft!.RawSourcesToRemove, newRawSource);
+    }
 }
