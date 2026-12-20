@@ -132,6 +132,7 @@ public sealed class Knowledge : BaseEntity
         void AddRawSourceActiveStatus(RawSource source)
         {
             EditDraft ??= new EditDraft();
+
             if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == source.Id))
             {
                 EditDraft = EditDraft with
@@ -139,7 +140,7 @@ public sealed class Knowledge : BaseEntity
                     RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove.Where(rs => !rs.Id.Equals(source.Id))]
                 };
             }
-            else if(_rawSources.Any(raw => raw.Id == source.Id) || EditDraft.RawSourcesToAdd.All(raw => raw.Id != source.Id))
+            else if(_rawSources.Concat(EditDraft.RawSourcesToAdd).All(raw => raw.Id != source.Id))
             {
                 EditDraft = EditDraft with
                 {
