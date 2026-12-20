@@ -140,8 +140,6 @@ public class KnowledgeTests
         Assert.Empty(knowledge.EditDraft!.RawSourcesToRemove);
     }
 
-    // Unit test scenarios:
-    //
     // 6) RawSource = null. ArgumentNullException;
     
     [Fact]
@@ -157,5 +155,50 @@ public class KnowledgeTests
 
         // Assert
         Assert.Throws<ArgumentNullException>(act);
+    }
+    
+    // 7) Add raw source which excepted in _rawSource -> nothing because that is duplicate
+    [Fact]
+    public void AddSameRawSourceTwoTimes_WithActiveStatus_AddRawSourceHaveOneEntity()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        // create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+        
+        // Act
+        // first time
+        knowledge.AddRawSource(newRawSource);
+        // second time
+        knowledge.AddRawSource(newRawSource);
+
+        // Assert
+        Assert.Single(knowledge.EditDraft!.RawSourcesToAdd, newRawSource);
+    }
+    
+    [Fact]
+    public void AddSameRawSourceTwoTimes_WithDraftStatus_AddRawSourceHaveOneEntity()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+
+        // create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+        
+
+        // Act
+        // first time
+        knowledge.AddRawSource(newRawSource);
+        // second time
+        knowledge.AddRawSource(newRawSource);
+
+        // Assert
+        Assert.Single(knowledge.RawSources, newRawSource);
     }
 }

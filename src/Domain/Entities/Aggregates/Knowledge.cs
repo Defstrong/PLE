@@ -131,19 +131,19 @@ public sealed class Knowledge : BaseEntity
             _rawSources.Add(source);
         }
     
+        // 1) Add raw source which excepted in _rawSource -> nothing because that is duplicate
         void AddRawSourceActiveStatus(RawSource source)
         {
             EditDraft ??= new EditDraft();
-
             if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == source.Id))
             {
                 EditDraft = EditDraft with
                 {
-                    RawSourcesToRemove = EditDraft.RawSourcesToRemove 
+                    RawSourcesToRemove = EditDraft.RawSourcesToRemove
                         .Where(rs => !rs.Id.Equals(source.Id)).ToList()
                 };
             }
-            else
+            else if(_rawSources.Concat(EditDraft.RawSourcesToAdd).All(raw => raw.Id != source.Id))
             {
                 EditDraft = EditDraft with
                 {
