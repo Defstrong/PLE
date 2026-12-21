@@ -65,12 +65,12 @@ public record EditDraft
 
     public bool IsEmpty()
     {
-        return Title is null ||
-               CoreIdea is null ||
+        return Title is null &&
+               CoreIdea is null &&
                ContentToAdd.Count +
                ContentToRemove.Count +
                RawSourcesToAdd.Count +
-               RawSourcesToRemove.Count == 0 ||
+               RawSourcesToRemove.Count == 0 &&
                WhenUsefully is null;
     }
 }
