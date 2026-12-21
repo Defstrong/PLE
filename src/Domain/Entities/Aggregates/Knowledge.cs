@@ -2,6 +2,7 @@ using Domain.Enums;
 
 namespace Domain.Entities.Aggregates;
 
+// TODO: Написать метод для AddContent, RemoveContent
 public sealed class Knowledge : BaseEntity
 {
     private List<string> _content = [];
@@ -35,7 +36,7 @@ public sealed class Knowledge : BaseEntity
     /// </summary>
     public KnowledgeStatus Status { get; private set; }
 
-    public string WhenUsefully { get; private set; }
+    public string? WhenUsefully { get; private set; }
 
     /// <summary>
     ///     Edit draft with breaking changes.
@@ -66,25 +67,48 @@ public sealed class Knowledge : BaseEntity
     /// <summary>
     ///     Breaking changes.
     /// </summary>
-    /// <param name="title"></param>
-    /// <param name="coreIdea"></param>
-    /// <param name="content"></param>
     /// <exception cref="ArgumentException"></exception>
-    // TODO: Придумать как быть этим методом так как оно может с легкостью обойти Major edits;
-    public void MinorEdit(string? title = null, string? coreIdea = null, List<string>? content = null)
+    /// <exception cref="InvalidOperationException"></exception>
+    public void MajorEdit(string? title = null, string? coreIdea = null)
     {
-        CheckAvailableStatusForEdit();
+        if (title == null && coreIdea == null)
+            return;
 
         if(title?.Trim().Length == 0)
             throw new ArgumentException("Title must not be empty or should be null");
         if(coreIdea?.Trim().Length == 0)
             throw new ArgumentException("Core idea must not be empty or should be null");
-        if(content?.Count == 0)
-            throw new ArgumentException("Content must not be empty or should be null");
 
-        Title = title ?? Title;
-        CoreIdea = coreIdea ?? CoreIdea;
-        Content = content ?? Content;
+        switch (Status)
+        {
+            case KnowledgeStatus.Active:
+                WhenActiveStatus();
+                break;
+            case KnowledgeStatus.Draft:
+                WhenDraftStatus();
+                break;
+            default:
+                throw new InvalidOperationException("Knowledge should be Active or Draft");
+        }
+
+        return;
+
+        void WhenActiveStatus()
+        {
+            EditDraft ??= new EditDraft();
+
+            EditDraft = EditDraft with
+            {
+                Title = title ?? EditDraft.Title,
+                CoreIdea = coreIdea ?? EditDraft.CoreIdea,
+            };
+        }
+
+        void WhenDraftStatus()
+        {
+            Title = title ?? Title;
+            CoreIdea = coreIdea ?? CoreIdea;
+        }
     }
 
     public void Archived()
@@ -213,6 +237,7 @@ public sealed class Knowledge : BaseEntity
     ///     Apply breaking changes.
     /// </summary>
 
+    // TODO: написать тест -> после успешного apply -> EditDraft = null
     public void ApplyEditDraft()
     {
         CheckActiveStatus();
@@ -228,6 +253,8 @@ public sealed class Knowledge : BaseEntity
         Title = EditDraft.Title ?? Title;
         CoreIdea = EditDraft.CoreIdea ?? CoreIdea;
         WhenUsefully = EditDraft.WhenUsefully ?? WhenUsefully;
+
+        EditDraft = null;
 
         return;
 
