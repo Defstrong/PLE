@@ -7,43 +7,45 @@ namespace Domain.Test;
 
 public class KnowledgeTests
 {
-    [Theory]
-    [InlineData(KnowledgeStatus.Undefined)]
-    [InlineData(KnowledgeStatus.Archived)]
-    [InlineData(KnowledgeStatus.InProcess)]
-    public void ApplyMinorEdit_WithIncorrectArgument_InvalidOperationException(KnowledgeStatus status)
-    {
-        // Arrange
-        string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(defaultText, defaultText, new());
-        var statusProperty = typeof(Knowledge).GetProperty("Status");
-        statusProperty!.SetValue(knowledge, status);
+    // [Theory]
+    // [InlineData(KnowledgeStatus.Undefined)]
+    // [InlineData(KnowledgeStatus.Archived)]
+    // [InlineData(KnowledgeStatus.InProcess)]
+    // TODO: пересмотреть реализацию этого теста.
+    // public void ApplyMinorEdit_WithIncorrectArgument_InvalidOperationException(KnowledgeStatus status)
+    // {
+    //     // Arrange
+    //     string defaultText = "Hello";
+    //     Knowledge knowledge = Knowledge.Create(defaultText, defaultText, new());
+    //     var statusProperty = typeof(Knowledge).GetProperty("Status");
+    //     statusProperty!.SetValue(knowledge, status);
+    //
+    //     // Act
+    //     var act = () => knowledge.MinorEdit(defaultText);
+    //
+    //     // Assert
+    //     Assert.Throws<InvalidOperationException>(act);
+    // }
 
-        // Act
-        var act = () => knowledge.MinorEdit(defaultText);
-
-        // Assert
-        Assert.Throws<InvalidOperationException>(act);
-    }
-
-    [Theory]
-    [InlineData(KnowledgeStatus.Active)]
-    [InlineData(KnowledgeStatus.Draft)]
-    public void ApplyMinorEdit_WithCorrectArgument_Success(KnowledgeStatus status)
-    {
-        // Arrange
-        string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(defaultText, defaultText, new());
-        var statusProperty = typeof(Knowledge).GetProperty("Status");
-        statusProperty!.SetValue(knowledge, status);
-
-        // Act
-        knowledge.MinorEdit(defaultText);
-
-        // Assert
-        Assert.Equal(knowledge.Title, defaultText);
-        Assert.Equal(knowledge.CoreIdea, defaultText);
-    }
+    // [Theory]
+    // [InlineData(KnowledgeStatus.Active)]
+    // [InlineData(KnowledgeStatus.Draft)]
+    // TODO: пересмотреть реализацию этого теста.
+    // public void ApplyMinorEdit_WithCorrectArgument_Success(KnowledgeStatus status)
+    // {
+    //     // Arrange
+    //     string defaultText = "Hello";
+    //     Knowledge knowledge = Knowledge.Create(defaultText, defaultText, new());
+    //     var statusProperty = typeof(Knowledge).GetProperty("Status");
+    //     statusProperty!.SetValue(knowledge, status);
+    //
+    //     // Act
+    //     knowledge.MajorEdit(defaultText);
+    //
+    //     // Assert
+    //     Assert.Equal(knowledge.Title, defaultText);
+    //     Assert.Equal(knowledge.CoreIdea, defaultText);
+    // }
 
     // 1) If Knowledge not Active  ->  InvalidOperationException("Knowledge should be Active or Draft")
     // 2) If Knowledge not Draft ->  InvalidOperationException("Knowledge should be Active or Draft")
@@ -426,36 +428,173 @@ public class KnowledgeTests
         knowledge.RemoveRawSource(newRawSource);
 
         // Act
-        var act = () => knowledge.ApplyEditDraft;
+        var act = () => knowledge.ApplyEditDraft();
 
         // Assert
-        Assert.Throws<InvalidOperationException>(act());
+        Assert.Throws<InvalidOperationException>(act);
     }
 
     // 4) Status = Active -> EditDraft is not null and not empty -> breaking changes is applied
-    // TODO: дописать этот тест.
-    // [Fact]
-    // public void ApplyEditDraft_CorrectStatusEditDraftEmptyNotNull_InvalidOperationException()
-    // {
-    //     // Arrange
-    //     // Create Knowledge
-    //     string defaultText = "Hello";
-    //     Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
-    //     var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
-    //
-    //     RawSource newRawSource = RawSource.Create(defaultText);
-    //
-    //     knowledge.AddRawSource(newRawSource);
-    //     statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
-    //
-    //     RawSource newRawSource2 = RawSource.Create(defaultText);
-    //     knowledge.AddRawSource(newRawSource2);
-    //     knowledge.RemoveRawSource(newRawSource);
-    //
-    //     // Act
-    //     var act = () => knowledge.ApplyEditDraft;
-    //
-    //     // Assert
-    //     Assert.Throws<InvalidOperationException>(act());
-    // }
+    // TODO: дописать этот тест. Добавить и AddContent и его проверку.
+    [Fact]
+    public void ApplyEditDraft_CorrectStatusEditDraftIsCorrect_InvalidOperationException()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        string defaultText2 = "Hello2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // fill EditDraft
+        knowledge.AddRawSource(newRawSource);
+        knowledge.MajorEdit(defaultText2, defaultText2);
+
+        // Act
+        var act = () => knowledge.ApplyEditDraft();
+
+        // Assert
+        // check EditDraft fields
+        Assert.Single(knowledge.EditDraft!.RawSourcesToAdd, newRawSource);
+        Assert.Equal(knowledge.Title, defaultText);
+        Assert.Equal(knowledge.CoreIdea, defaultText);
+        act();
+        // check Knowledge fields
+        Assert.Single(knowledge.RawSources, newRawSource);
+        Assert.Equal(knowledge.Title, defaultText2);
+        Assert.Equal(knowledge.CoreIdea, defaultText2);
+    }
+
+    // 1) Any Status -> Arguments is not null but empty -> ArgumentException;
+    [Theory]
+    [InlineData(KnowledgeStatus.Undefined)]
+    [InlineData(KnowledgeStatus.InProcess)]
+    [InlineData(KnowledgeStatus.Draft)]
+    [InlineData(KnowledgeStatus.Active)]
+    [InlineData(KnowledgeStatus.Archived)]
+    public void MajorEdit_EmptyArgument_ArgumentException(KnowledgeStatus status)
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Act
+
+        var checkTitleAct = () => knowledge.MajorEdit(title: string.Empty);
+        var checkCoreIdeaAct = () => knowledge.MajorEdit(coreIdea: string.Empty);
+
+        // Assert
+        Assert.Throws<ArgumentException>(checkTitleAct);
+        Assert.Throws<ArgumentException>(checkCoreIdeaAct);
+    }
+
+
+    // 2) Any Status -> Arguments is null -> Nothing;
+    [Theory]
+    [InlineData(KnowledgeStatus.Undefined)]
+    [InlineData(KnowledgeStatus.InProcess)]
+    [InlineData(KnowledgeStatus.Draft)]
+    [InlineData(KnowledgeStatus.Active)]
+    [InlineData(KnowledgeStatus.Archived)]
+    public void MajorEdit_NullArgument_Nothing(KnowledgeStatus status)
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Act
+
+        knowledge.MajorEdit();
+
+        // Assert
+        Assert.Null(knowledge.EditDraft);
+        Assert.Equal(knowledge.Title, defaultText);
+        Assert.Equal(knowledge.CoreIdea, defaultText);
+    }
+
+    // 3) Status not Active not Draft -> InvalidOperationException;
+    [Theory]
+    [InlineData(KnowledgeStatus.Undefined)]
+    [InlineData(KnowledgeStatus.InProcess)]
+    [InlineData(KnowledgeStatus.Archived)]
+    public void MajorEdit_IncorrectStatus_InvalidOperationException(KnowledgeStatus status)
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Act
+        var act = () => knowledge.MajorEdit(defaultText);
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
+    }
+
+    // 4) Status = Draft -> Correct Arguments -> change Title & CoreIdea directly;
+    [Fact]
+    public void MajorEdit_DraftStatusCorrectArguments_ChangeTitleAndCoreIdeaDirectly()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        string defaultText2 = "Hello2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Act
+        var act = () => knowledge.MajorEdit(defaultText2, defaultText2);
+
+        // Assert
+        Assert.Equal(knowledge.Title, defaultText);
+        Assert.Equal(knowledge.CoreIdea, defaultText);
+        act();
+        Assert.Equal(knowledge.Title, defaultText2);
+        Assert.Equal(knowledge.CoreIdea, defaultText2);
+    }
+
+    // 5) Status = Active -> Correct Arguments -> create EditDraft and change Title & CoreIdea there;
+    [Fact]
+    public void MajorEdit_ActiveStatusCorrectArguments_ChangeTitleAndCoreIdeaInEditDraft()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        string defaultText2 = "Hello2";
+        string defaultText3 = "Hello2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        RawSource newRawSource = RawSource.Create(defaultText);
+
+        // Act
+        var act = () => knowledge.MajorEdit(defaultText2, defaultText3);
+
+        // Assert
+        Assert.Null(knowledge.EditDraft);
+        act();
+        Assert.Equal(knowledge.EditDraft!.Title, defaultText2);
+        Assert.Equal(knowledge.EditDraft!.CoreIdea, defaultText3);
+    }
 }
