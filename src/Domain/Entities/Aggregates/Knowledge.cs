@@ -8,11 +8,10 @@ public sealed class Knowledge : BaseEntity
     private List<string> _content = [];
     private List<RawSource> _rawSources = [];
 
-    private Knowledge(string title, string coreIdea, List<string> content)
+    private Knowledge(string title, string coreIdea)
     {
         Title = title;
         CoreIdea = coreIdea;
-        Content = content;
         Status = KnowledgeStatus.Draft;
     }
 
@@ -24,11 +23,7 @@ public sealed class Knowledge : BaseEntity
     ///     Knowledge content for example text (.md),
     ///     files, pictures (jpg, png etc.) (but just path of those).
     /// </summary>
-    public IReadOnlyCollection<string> Content
-    {
-        get => _content;
-        private set => _content = [ .. value];
-    }
+    public IReadOnlyCollection<string> Content => _content;
 
     /// <summary>
     ///     Knowledge status for example Archive,
@@ -46,22 +41,19 @@ public sealed class Knowledge : BaseEntity
     /// <summary>
     ///     Raw sources from that we make clear knowledge.
     /// </summary>
-    public IReadOnlyCollection<RawSource> RawSources
-    {
-        get => _rawSources;
-        private set => _rawSources = [.. value];
-    }
+    public IReadOnlyCollection<RawSource> RawSources => _rawSources;
 
     /// <summary>
     ///     Create simple Knowledge with basical params.
     /// </summary>
+    // TODO: убрать content.
     public static Knowledge Create(string title, string coreIdea, List<string> content)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(coreIdea);
         ArgumentNullException.ThrowIfNull(content);
 
-        return new Knowledge(title, coreIdea, content);
+        return new Knowledge(title, coreIdea);
     }
 
     /// <summary>
@@ -69,6 +61,7 @@ public sealed class Knowledge : BaseEntity
     /// </summary>
     /// <exception cref="ArgumentException"></exception>
     /// <exception cref="InvalidOperationException"></exception>
+    // Completed
     public void MajorEdit(string? title = null, string? coreIdea = null)
     {
         if (title == null && coreIdea == null)
@@ -111,6 +104,7 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    // Completed
     public void Archived()
     {
         CheckActiveStatus();
@@ -118,6 +112,7 @@ public sealed class Knowledge : BaseEntity
         Status = KnowledgeStatus.Archived;
     }
 
+    // Completed
     public void Restore()
     {
         if (Status != KnowledgeStatus.Archived)
@@ -215,6 +210,9 @@ public sealed class Knowledge : BaseEntity
                 if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == source.Id))
                     return;
 
+                if(_rawSources.Count - EditDraft.RawSourcesToRemove.Count == 1)
+                    throw new InvalidOperationException("Knowledge should have at least one source");
+
                 EditDraft = EditDraft with
                 {
                     RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove, source]
@@ -223,20 +221,9 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
-    // TODO: подумать над реализацией и идеей
-    // public void SaveEditDraft(EditDraft editDraft)
-    // {
-    //     CheckActiveStatus();
-    //
-    //     ArgumentNullException.ThrowIfNull(editDraft);
-    //
-    //     EditDraft = editDraft;
-    // }
-
     /// <summary>
     ///     Apply breaking changes.
     /// </summary>
-
     // TODO: написать тест -> после успешного apply -> EditDraft = null
     public void ApplyEditDraft()
     {
@@ -282,6 +269,7 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    // Completed
     public void CancleEditDraft()
     {
         CheckActiveStatus();
@@ -307,12 +295,14 @@ public sealed class Knowledge : BaseEntity
         Status = KnowledgeStatus.Active;
     }
 
+    // Completed
     private void CheckActiveStatus()
     {
         if(Status != KnowledgeStatus.Active)
             throw new InvalidOperationException("That is not active");
     }
 
+    // Completed
     private void CheckAvailableStatusForEdit()
     {
         if (Status is not KnowledgeStatus.Active and not KnowledgeStatus.Draft)

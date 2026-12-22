@@ -128,7 +128,9 @@ public class KnowledgeTests
 
         // Create raw source
         RawSource newRawSource = RawSource.Create(defaultText);
+        RawSource newRawSource2 = RawSource.Create(defaultText);
         knowledge.AddRawSource(newRawSource);
+        knowledge.AddRawSource(newRawSource2);
 
         // change knowledge status to test Edit Draft
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
@@ -286,9 +288,12 @@ public class KnowledgeTests
 
         // Create raw source
         RawSource newRawSource = RawSource.Create(defaultText);
+        RawSource newRawSource2 = RawSource.Create(defaultText);
 
         // Add to remove it
         knowledge.AddRawSource(newRawSource);
+        knowledge.AddRawSource(newRawSource2);
+
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
 
         // Act
@@ -296,7 +301,8 @@ public class KnowledgeTests
 
         // Assert
         Assert.Single(knowledge.EditDraft!.RawSourcesToRemove);
-        Assert.Single(knowledge.RawSources, newRawSource);
+        Assert.Contains(knowledge.RawSources, (a) => a.Equals(newRawSource));
+        Assert.Contains(knowledge.RawSources, (a) => a.Equals(newRawSource2));
     }
 
     // 6) Status = Active -> when we have raw A in EditDraft.ToAdd -> EditDraft.ToAdd - 1, _rawSource not changed
@@ -360,7 +366,9 @@ public class KnowledgeTests
 
         // Create raw source
         RawSource newRawSource = RawSource.Create(defaultText);
+        RawSource newRawSource2 = RawSource.Create(defaultText);
         knowledge.AddRawSource(newRawSource);
+        knowledge.AddRawSource(newRawSource2);
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
 
         // Act
@@ -369,6 +377,57 @@ public class KnowledgeTests
 
         // Assert
         Assert.Single(knowledge.EditDraft!.RawSourcesToRemove, newRawSource);
+    }
+
+    // 9) Status = Active -> cant remove last raw source.
+    // _rawSource = 1 && toRemove = 0
+    [Fact]
+    public void RemoveLastRawSourceWhenRemoveIsEmpty_WithActiveStatus_InvalidOperationException()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+        knowledge.AddRawSource(newRawSource);
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        // Act
+        var act = () => knowledge.RemoveRawSource(newRawSource);
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
+    }
+
+    // 10) Status = Active -> cant remove last raw source.
+    // _rawSource = 2 && toRemove = 1
+    [Fact]
+    public void RemoveLastRawSourceWhenRemoveIsNotEmpty_WithActiveStatus_InvalidOperationException()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+        RawSource newRawSource2 = RawSource.Create(defaultText);
+        knowledge.AddRawSource(newRawSource);
+        knowledge.AddRawSource(newRawSource2);
+
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        knowledge.RemoveRawSource(newRawSource);
+
+        // Act
+        var act = () => knowledge.RemoveRawSource(newRawSource2);
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
     }
 
 
@@ -388,10 +447,10 @@ public class KnowledgeTests
         statusProperty!.SetValue(knowledge, status);
 
         // Act
-        var act = () => knowledge.ApplyEditDraft;
+        var act = () => knowledge.ApplyEditDraft();
 
         // Assert
-        Assert.Throws<InvalidOperationException>(act());
+        Assert.Throws<InvalidOperationException>(act);
     }
 
     // 2) Status = Active -> EditDraft is null -> InvalidOperationException
