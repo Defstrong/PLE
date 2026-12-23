@@ -220,6 +220,7 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    // Completed
     public void AddContent(string content)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(content);
@@ -267,6 +268,7 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    // Completed
     public void RemoveContent(string content)
     {
         ArgumentNullException.ThrowIfNull(content);
@@ -320,7 +322,7 @@ public sealed class Knowledge : BaseEntity
     /// <summary>
     ///     Apply breaking changes.
     /// </summary>
-    //
+    // Completed
     public void ApplyEditDraft()
     {
         CheckActiveStatus();
