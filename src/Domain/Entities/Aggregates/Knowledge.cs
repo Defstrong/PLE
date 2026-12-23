@@ -27,7 +27,7 @@ public sealed class Knowledge : BaseEntity
     ///     Knowledge content for example text (.md),
     ///     files, pictures (jpg, png etc.) (but just path of those).
     /// </summary>
-    public IReadOnlyCollection<string> Content => _content;
+    public IReadOnlyCollection<string> Content => _content.AsReadOnly();
 
     /// <summary>
     ///     Knowledge status for example Archive,
@@ -45,7 +45,7 @@ public sealed class Knowledge : BaseEntity
     /// <summary>
     ///     Raw sources from that we make clear knowledge.
     /// </summary>
-    public IReadOnlyCollection<RawSource> RawSources => _rawSources;
+    public IReadOnlyCollection<RawSource> RawSources => _rawSources.AsReadOnly();
 
     /// <summary>
     ///     Creates new knowledge in the Draft status.
@@ -250,7 +250,6 @@ public sealed class Knowledge : BaseEntity
 
         void RemoveSourceIfDraftStatus()
         {
-            // TODO: в Draft можно удалить последний источник. Решить, где проверять: здесь или в Approve.
             _rawSources.Remove(_rawSources.FirstOrDefault(raw => raw.Id == rawSource.Id)!);
         }
 
