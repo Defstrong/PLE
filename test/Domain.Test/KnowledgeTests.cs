@@ -685,4 +685,200 @@ public class KnowledgeTests
         Assert.Equal(knowledge.EditDraft!.Title, defaultText2);
         Assert.Equal(knowledge.EditDraft!.CoreIdea, defaultText3);
     }
+
+    // AddContent
+    // 1) Status not Active and not Draft -> InvalidOperationException
+    [Theory]
+    [InlineData(KnowledgeStatus.Undefined)]
+    [InlineData(KnowledgeStatus.Archived)]
+    [InlineData(KnowledgeStatus.InProcess)]
+    public void AddContent_WithIncorrectStatus_InvalidOperationException(KnowledgeStatus status)
+    {
+        // Arrange
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        // Act
+        var act = () => knowledge.AddContent("Content");
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
+        Assert.Empty(knowledge.Content);
+        Assert.Null(knowledge.EditDraft);
+    }
+
+    // 2) Content = null -> ArgumentNullException
+    [Fact]
+    public void AddContent_WithNullContent_ArgumentNullException()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+
+        // Act
+        var act = () => knowledge.AddContent(null!);
+
+        // Assert
+        Assert.Throws<ArgumentNullException>(act);
+    }
+
+    // 2.1) Content is empty or whitespace -> ArgumentException
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void AddContent_WithEmptyContent_ArgumentException(string content)
+    {
+        // Arrange
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+
+        // Act
+        var act = () => knowledge.AddContent(content);
+
+        // Assert
+        Assert.Throws<ArgumentException>(act);
+        Assert.Empty(knowledge.Content);
+    }
+
+    // 3) Status = Draft -> add to _content directly, EditDraft is not created
+    [Fact]
+    public void AddContent_WithDraftStatus_ContentAddedDirectly()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+
+        // Act
+        knowledge.AddContent(content);
+
+        // Assert
+        Assert.Equal([content], knowledge.Content);
+        Assert.Null(knowledge.EditDraft);
+    }
+
+    // 4) Status = Draft -> same content two times -> _content has one
+    [Fact]
+    public void AddSameContentTwoTimes_WithDraftStatus_ContentHaveOneItem()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+
+        // Act
+        knowledge.AddContent(content);
+        knowledge.AddContent(content);
+
+        // Assert
+        Assert.Equal([content], knowledge.Content);
+    }
+
+    // 5) Status = Active -> EditDraft.ContentToAdd + 1, _content not changed
+    [Fact]
+    public void AddContent_WithActiveStatus_EditDraftContentToAddChanged()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string existingContent = "Content";
+        string newContent = "Content2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        knowledge.AddContent(existingContent);
+        knowledge.Approve();
+
+        // Act
+        knowledge.AddContent(newContent);
+
+        // Assert
+        Assert.Equal([existingContent], knowledge.Content);
+        Assert.Equal([newContent], knowledge.EditDraft!.ContentToAdd);
+    }
+
+    // 5.1) Status = Active -> two different contents -> EditDraft.ContentToAdd has both
+    [Fact]
+    public void AddTwoDifferentContents_WithActiveStatus_ContentToAddHaveBoth()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string newContent = "Content2";
+        string newContent2 = "Content3";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        knowledge.AddContent("Content");
+        knowledge.Approve();
+
+        // Act
+        knowledge.AddContent(newContent);
+        knowledge.AddContent(newContent2);
+
+        // Assert
+        Assert.Equal([newContent, newContent2], knowledge.EditDraft!.ContentToAdd);
+    }
+
+    // 6) Status = Active -> same content two times -> EditDraft.ContentToAdd has one
+    [Fact]
+    public void AddSameContentTwoTimes_WithActiveStatus_ContentToAddHaveOneItem()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string newContent = "Content2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        knowledge.AddContent("Content");
+        knowledge.Approve();
+
+        // Act
+        knowledge.AddContent(newContent);
+        knowledge.AddContent(newContent);
+
+        // Assert
+        Assert.Equal([newContent], knowledge.EditDraft!.ContentToAdd);
+    }
+
+    // 7) Status = Active -> content already in _content -> EditDraft.ContentToAdd is empty
+    [Fact]
+    public void AddExistingContent_WithActiveStatus_ContentToAddIsEmpty()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        knowledge.AddContent(content);
+        knowledge.Approve();
+
+        // Act
+        knowledge.AddContent(content);
+
+        // Assert
+        Assert.Equal([content], knowledge.Content);
+        // not depend on whether an empty EditDraft is created
+        Assert.Empty(knowledge.EditDraft?.ContentToAdd ?? []);
+    }
+
+    // 8) Status = Active -> content in EditDraft.ContentToRemove -> ContentToRemove - 1, ContentToAdd not changed
+    [Fact]
+    public void AddContentFromToRemove_WithActiveStatus_ContentToRemoveChanged()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        string content3 = "Content3";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        // three items: two are removed, and at least one must remain
+        knowledge.AddContent(content);
+        knowledge.AddContent(content2);
+        knowledge.AddContent(content3);
+        knowledge.Approve();
+        knowledge.RemoveContent(content);
+        knowledge.RemoveContent(content2);
+
+        // Act
+        knowledge.AddContent(content);
+
+        // Assert
+        Assert.Equal([content2], knowledge.EditDraft!.ContentToRemove);
+        Assert.Empty(knowledge.EditDraft!.ContentToAdd);
+        Assert.Equal([content, content2, content3], knowledge.Content);
+    }
 }

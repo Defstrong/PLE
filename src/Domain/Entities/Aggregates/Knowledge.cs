@@ -222,7 +222,7 @@ public sealed class Knowledge : BaseEntity
 
     public void AddContent(string content)
     {
-        ArgumentNullException.ThrowIfNull(content);
+        ArgumentException.ThrowIfNullOrWhiteSpace(content);
 
         switch (Status)
         {
