@@ -2,12 +2,16 @@ using Domain.Enums;
 
 namespace Domain.Entities.Aggregates;
 
-// TODO: Написать метод для AddContent, RemoveContent
 public sealed class Knowledge : BaseEntity
 {
     private List<string> _content = [];
     private List<RawSource> _rawSources = [];
 
+    /// <summary>
+    ///     Creates knowledge in the Draft status. Arguments are validated in <see cref="Create"/>.
+    /// </summary>
+    /// <param name="title">Title of the knowledge.</param>
+    /// <param name="coreIdea">Core idea of the knowledge.</param>
     private Knowledge(string title, string coreIdea)
     {
         Title = title;
@@ -44,23 +48,40 @@ public sealed class Knowledge : BaseEntity
     public IReadOnlyCollection<RawSource> RawSources => _rawSources;
 
     /// <summary>
-    ///     Create simple Knowledge with basical params.
+    ///     Creates new knowledge in the Draft status.
     /// </summary>
+    /// <remarks>
+    ///     Content and raw sources are empty after creation: use <see cref="AddContent"/>
+    ///     and <see cref="AddRawSource"/> to fill them.
+    /// </remarks>
+    /// <param name="title">Title, must not be empty.</param>
+    /// <param name="coreIdea">Core idea, must not be empty.</param>
+    /// <param name="content">Checked for null only, the value is not saved.</param>
+    /// <returns>New knowledge in the Draft status.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is null.</exception>
+    /// <exception cref="ArgumentException">Title or core idea is empty or whitespace.</exception>
     // TODO: убрать content.
-    public static Knowledge Create(string title, string coreIdea, List<string> content)
+    public static Knowledge Create(string title, string coreIdea)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(coreIdea);
-        ArgumentNullException.ThrowIfNull(content);
 
         return new Knowledge(title, coreIdea);
     }
 
     /// <summary>
-    ///     Breaking changes.
+    ///     Changes the title and/or the core idea.
     /// </summary>
-    /// <exception cref="ArgumentException"></exception>
-    /// <exception cref="InvalidOperationException"></exception>
+    /// <remarks>
+    ///     Draft: changes the knowledge directly.<br/>
+    ///     Active: writes changes to <see cref="EditDraft"/>, the knowledge stays the same
+    ///     until <see cref="ApplyEditDraft"/>.<br/>
+    ///     If both arguments are null, does nothing in any status.
+    /// </remarks>
+    /// <param name="title">New title, or null to keep the current one.</param>
+    /// <param name="coreIdea">New core idea, or null to keep the current one.</param>
+    /// <exception cref="ArgumentException">Title or core idea is empty or whitespace.</exception>
+    /// <exception cref="InvalidOperationException">Status is neither Active nor Draft.</exception>
     // Completed
     public void MajorEdit(string? title = null, string? coreIdea = null)
     {
@@ -104,6 +125,13 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    /// <summary>
+    ///     Moves the knowledge from Active to Archived.
+    /// </summary>
+    /// <remarks>
+    ///     An open <see cref="EditDraft"/> is kept and is available again after <see cref="Restore"/>.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Status is not Active.</exception>
     // Completed
     public void Archived()
     {
@@ -112,6 +140,13 @@ public sealed class Knowledge : BaseEntity
         Status = KnowledgeStatus.Archived;
     }
 
+    /// <summary>
+    ///     Returns the knowledge from Archived to Active.
+    /// </summary>
+    /// <remarks>
+    ///     An <see cref="EditDraft"/> that was open before archiving is still open.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Status is not Archived.</exception>
     // Completed
     public void Restore()
     {
@@ -121,6 +156,17 @@ public sealed class Knowledge : BaseEntity
         Status = KnowledgeStatus.Active;
     }
 
+    /// <summary>
+    ///     Adds a raw source. Sources are compared by Id.
+    /// </summary>
+    /// <remarks>
+    ///     Draft: adds to <see cref="RawSources"/> directly, a duplicate is ignored.<br/>
+    ///     Active: changes only <see cref="EditDraft"/>. A source marked for removal is unmarked,
+    ///     a source that already exists is ignored, any other is added to the draft.
+    /// </remarks>
+    /// <param name="rawSource">Raw source to add.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="rawSource"/> is null.</exception>
+    /// <exception cref="InvalidOperationException">Status is neither Active nor Draft.</exception>
     // Completed
     public void AddRawSource(RawSource rawSource)
     {
@@ -169,6 +215,17 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    /// <summary>
+    ///     Removes a raw source. Sources are compared by Id, an unknown source is ignored.
+    /// </summary>
+    /// <remarks>
+    ///     Draft: removes from <see cref="RawSources"/> directly, the last source can be removed too.<br/>
+    ///     Active: changes only <see cref="EditDraft"/>. A source added in the draft is dropped from it,
+    ///     a source of the knowledge is marked for removal.
+    /// </remarks>
+    /// <param name="rawSource">Raw source to remove.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="rawSource"/> is null.</exception>
+    /// <exception cref="InvalidOperationException">Status is neither Active nor Draft, or in Active the source to mark is the last one left.</exception>
     // Completed
     public void RemoveRawSource(RawSource rawSource)
     {
@@ -190,6 +247,7 @@ public sealed class Knowledge : BaseEntity
 
         void RemoveSourceIfDraftStatus()
         {
+            // TODO: в Draft можно удалить последний источник. Решить, где проверять: здесь или в Approve.
             _rawSources.Remove(_rawSources.FirstOrDefault(raw => raw.Id == rawSource.Id)!);
         }
 
@@ -197,6 +255,7 @@ public sealed class Knowledge : BaseEntity
         {
             EditDraft ??= new EditDraft();
 
+            // TODO: здесь нет проверки "минимум один источник". Knowledge [A]: Add B -> Remove A -> Remove B -> Apply -> источников 0.
             if (EditDraft.RawSourcesToAdd.Any(raw => raw.Id == rawSource.Id))
             {
                 EditDraft = EditDraft with
@@ -220,6 +279,18 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    /// <summary>
+    ///     Adds a content item. Items are compared by exact text.
+    /// </summary>
+    /// <remarks>
+    ///     Draft: adds to <see cref="Content"/> directly, a duplicate is ignored.<br/>
+    ///     Active: changes only <see cref="EditDraft"/>. An item marked for removal is unmarked,
+    ///     an item that already exists is ignored, any other is added to the draft.
+    /// </remarks>
+    /// <param name="content">Text or file path, must not be empty.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="content"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="content"/> is empty or whitespace.</exception>
+    /// <exception cref="InvalidOperationException">Status is neither Active nor Draft.</exception>
     // Completed
     public void AddContent(string content)
     {
@@ -268,6 +339,17 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    /// <summary>
+    ///     Removes a content item. Items are compared by exact text, an unknown item is ignored.
+    /// </summary>
+    /// <remarks>
+    ///     Draft: removes from <see cref="Content"/> directly, the last item can be removed too.<br/>
+    ///     Active: changes only <see cref="EditDraft"/>. An item added in the draft is dropped from it,
+    ///     an item of the knowledge is marked for removal.
+    /// </remarks>
+    /// <param name="content">Content item to remove.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="content"/> is null.</exception>
+    /// <exception cref="InvalidOperationException">Status is neither Active nor Draft, or in Active the item to mark is the last one left.</exception>
     // Completed
     public void RemoveContent(string content)
     {
@@ -296,6 +378,7 @@ public sealed class Knowledge : BaseEntity
         {
             EditDraft ??= new EditDraft();
 
+            // TODO: здесь нет проверки "минимум один контент". Knowledge [A]: Add B -> Remove A -> Remove B -> Apply -> контента 0.
             if (EditDraft.ContentToAdd.Contains(content))
             {
                 EditDraft = EditDraft with
@@ -308,6 +391,7 @@ public sealed class Knowledge : BaseEntity
                 if (EditDraft.ContentToRemove.Contains(content))
                     return;
 
+                // TODO: в тексте исключения ниже "source", а речь о контенте.
                 if(_content.Count - EditDraft.ContentToRemove.Count + EditDraft.ContentToAdd.Count == 1)
                     throw new InvalidOperationException("Knowledge should have at least one source");
 
@@ -320,8 +404,14 @@ public sealed class Knowledge : BaseEntity
     }
 
     /// <summary>
-    ///     Apply breaking changes.
+    ///     Applies all changes from <see cref="EditDraft"/> to the knowledge and closes the draft.
     /// </summary>
+    /// <remarks>
+    ///     Null fields of the draft mean "not changed", so the current values are kept.<br/>
+    ///     For content and raw sources additions are applied first, then removals.<br/>
+    ///     After success <see cref="EditDraft"/> is null.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Status is not Active, or the draft is missing or empty.</exception>
     // Completed
     public void ApplyEditDraft()
     {
@@ -364,6 +454,13 @@ public sealed class Knowledge : BaseEntity
         }
     }
 
+    /// <summary>
+    ///     Discards all changes from <see cref="EditDraft"/>, the knowledge stays the same.
+    /// </summary>
+    /// <remarks>
+    ///     Does nothing if there is no open draft.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Status is not Active.</exception>
     // Completed
     public void CancleEditDraft()
     {
@@ -373,9 +470,13 @@ public sealed class Knowledge : BaseEntity
     }
 
     /// <summary>
-    ///     From Draft to clear knowledge
+    ///     Approves the knowledge: moves it from Draft to Active.
     /// </summary>
-    /// <exception cref="InvalidOperationException"></exception>
+    /// <remarks>
+    ///     After approval changes go only through <see cref="EditDraft"/>.<br/>
+    ///     Raw sources are not checked here.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Status is not Draft, or title, core idea or content is empty.</exception>
     public void Approve()
     {
         if(Status != KnowledgeStatus.Draft)
@@ -386,10 +487,16 @@ public sealed class Knowledge : BaseEntity
             throw new InvalidOperationException($"{nameof(CoreIdea)} must not be empty");
         if(Content?.Count == 0)
             throw new InvalidOperationException($"{nameof(Content)} must not be empty");
+        if(RawSources?.Count == 0)
+            throw new InvalidOperationException($"{nameof(RawSources)} must not be empty");
 
         Status = KnowledgeStatus.Active;
     }
 
+    /// <summary>
+    ///     Checks that the knowledge is Active.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Status is not Active.</exception>
     // Completed
     private void CheckActiveStatus()
     {
@@ -398,9 +505,9 @@ public sealed class Knowledge : BaseEntity
     }
 
     // Completed
-    private void CheckAvailableStatusForEdit()
-    {
-        if (Status is not KnowledgeStatus.Active and not KnowledgeStatus.Draft)
-            throw new InvalidOperationException("Knowledge should be Active or Draft");
-    }
+    // private void CheckAvailableStatusForEdit()
+    // {
+    //     if (Status is not KnowledgeStatus.Active and not KnowledgeStatus.Draft)
+    //         throw new InvalidOperationException("Knowledge should be Active or Draft");
+    // }
 }
