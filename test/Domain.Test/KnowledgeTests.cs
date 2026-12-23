@@ -16,7 +16,7 @@ public class KnowledgeTests
     // {
     //     // Arrange
     //     string defaultText = "Hello";
-    //     Knowledge knowledge = Knowledge.Create(defaultText, defaultText, new());
+    //     Knowledge knowledge = Knowledge.Create(defaultText, defaultText);
     //     var statusProperty = typeof(Knowledge).GetProperty("Status");
     //     statusProperty!.SetValue(knowledge, status);
     //
@@ -35,7 +35,7 @@ public class KnowledgeTests
     // {
     //     // Arrange
     //     string defaultText = "Hello";
-    //     Knowledge knowledge = Knowledge.Create(defaultText, defaultText, new());
+    //     Knowledge knowledge = Knowledge.Create(defaultText, defaultText);
     //     var statusProperty = typeof(Knowledge).GetProperty("Status");
     //     statusProperty!.SetValue(knowledge, status);
     //
@@ -58,7 +58,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -80,7 +80,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -102,7 +102,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -123,7 +123,7 @@ public class KnowledgeTests
     {
         // Arrange
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         // Create raw source
@@ -151,7 +151,7 @@ public class KnowledgeTests
     {
         // Arrange
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         // Act
@@ -167,7 +167,7 @@ public class KnowledgeTests
     {
         // Arrange
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
 
@@ -189,7 +189,7 @@ public class KnowledgeTests
     {
         // Arrange
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         // create raw source
@@ -216,7 +216,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -237,7 +237,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
 
         // Create raw source
         RawSource newRawSource = RawSource.Create(defaultText);
@@ -262,7 +262,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
 
@@ -283,7 +283,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         // Create raw source
@@ -312,7 +312,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
 
@@ -343,7 +343,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -361,7 +361,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         // Create raw source
@@ -387,7 +387,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         // Create raw source
@@ -410,7 +410,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         // Create raw source
@@ -438,7 +438,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         // Create raw source
@@ -470,7 +470,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -488,7 +488,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
 
@@ -506,7 +506,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
 
@@ -530,7 +530,7 @@ public class KnowledgeTests
         // Create Knowledge
         string defaultText = "Hello";
         string defaultText2 = "Hello2";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
 
@@ -568,7 +568,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -597,7 +597,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -623,7 +623,7 @@ public class KnowledgeTests
         // Arrange
         // Create Knowledge
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -644,7 +644,7 @@ public class KnowledgeTests
         // Create Knowledge
         string defaultText = "Hello";
         string defaultText2 = "Hello2";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         RawSource newRawSource = RawSource.Create(defaultText);
@@ -669,7 +669,7 @@ public class KnowledgeTests
         string defaultText = "Hello";
         string defaultText2 = "Hello2";
         string defaultText3 = "Hello2";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
 
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
@@ -696,7 +696,7 @@ public class KnowledgeTests
     {
         // Arrange
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, status);
 
@@ -715,7 +715,7 @@ public class KnowledgeTests
     {
         // Arrange
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
 
         // Act
         var act = () => knowledge.AddContent(null!);
@@ -732,7 +732,7 @@ public class KnowledgeTests
     {
         // Arrange
         string defaultText = "Hello";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
 
         // Act
         var act = () => knowledge.AddContent(content);
@@ -749,7 +749,7 @@ public class KnowledgeTests
         // Arrange
         string defaultText = "Hello";
         string content = "Content";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
 
         // Act
         knowledge.AddContent(content);
@@ -766,7 +766,7 @@ public class KnowledgeTests
         // Arrange
         string defaultText = "Hello";
         string content = "Content";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
 
         // Act
         knowledge.AddContent(content);
@@ -784,8 +784,9 @@ public class KnowledgeTests
         string defaultText = "Hello";
         string existingContent = "Content";
         string newContent = "Content2";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         knowledge.AddContent(existingContent);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
         knowledge.Approve();
 
         // Act
@@ -804,8 +805,9 @@ public class KnowledgeTests
         string defaultText = "Hello";
         string newContent = "Content2";
         string newContent2 = "Content3";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         knowledge.AddContent("Content");
+        knowledge.AddRawSource(RawSource.Create(defaultText));
         knowledge.Approve();
 
         // Act
@@ -823,8 +825,9 @@ public class KnowledgeTests
         // Arrange
         string defaultText = "Hello";
         string newContent = "Content2";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         knowledge.AddContent("Content");
+        knowledge.AddRawSource(RawSource.Create(defaultText));
         knowledge.Approve();
 
         // Act
@@ -842,8 +845,9 @@ public class KnowledgeTests
         // Arrange
         string defaultText = "Hello";
         string content = "Content";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         knowledge.AddContent(content);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
         knowledge.Approve();
 
         // Act
@@ -864,11 +868,12 @@ public class KnowledgeTests
         string content = "Content";
         string content2 = "Content2";
         string content3 = "Content3";
-        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         // three items: two are removed, and at least one must remain
         knowledge.AddContent(content);
         knowledge.AddContent(content2);
         knowledge.AddContent(content3);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
         knowledge.Approve();
         knowledge.RemoveContent(content);
         knowledge.RemoveContent(content2);

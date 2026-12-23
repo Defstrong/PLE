@@ -56,11 +56,9 @@ public sealed class Knowledge : BaseEntity
     /// </remarks>
     /// <param name="title">Title, must not be empty.</param>
     /// <param name="coreIdea">Core idea, must not be empty.</param>
-    /// <param name="content">Checked for null only, the value is not saved.</param>
     /// <returns>New knowledge in the Draft status.</returns>
     /// <exception cref="ArgumentNullException">Any argument is null.</exception>
     /// <exception cref="ArgumentException">Title or core idea is empty or whitespace.</exception>
-    // TODO: убрать content.
     public static Knowledge Create(string title, string coreIdea)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
@@ -473,10 +471,9 @@ public sealed class Knowledge : BaseEntity
     ///     Approves the knowledge: moves it from Draft to Active.
     /// </summary>
     /// <remarks>
-    ///     After approval changes go only through <see cref="EditDraft"/>.<br/>
-    ///     Raw sources are not checked here.
+    ///     After approval changes go only through <see cref="EditDraft"/>.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">Status is not Draft, or title, core idea or content is empty.</exception>
+    /// <exception cref="InvalidOperationException">Status is not Draft, or title, core idea, content or raw sources are empty.</exception>
     public void Approve()
     {
         if(Status != KnowledgeStatus.Draft)
