@@ -129,10 +129,10 @@ public sealed class Knowledge : BaseEntity
         switch (Status)
         {
             case KnowledgeStatus.Active:
-                AddRawSourceActiveStatus(rawSource);
+                AddRawSourceActiveStatus();
                 break;
             case KnowledgeStatus.Draft:
-                AddRawSourceDraftStatus(rawSource);
+                AddRawSourceDraftStatus();
                 break;
             default:
                 throw new InvalidOperationException("Knowledge should be Active or Draft");
@@ -140,30 +140,30 @@ public sealed class Knowledge : BaseEntity
 
         return;
 
-        void AddRawSourceDraftStatus(RawSource source)
+        void AddRawSourceDraftStatus()
         {
-            if (_rawSources.Any(raw => raw.Id == source.Id))
+            if (_rawSources.Any(raw => raw.Id == rawSource.Id))
                 return;
 
-            _rawSources.Add(source);
+            _rawSources.Add(rawSource);
         }
 
-        void AddRawSourceActiveStatus(RawSource source)
+        void AddRawSourceActiveStatus()
         {
             EditDraft ??= new EditDraft();
 
-            if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == source.Id))
+            if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == rawSource.Id))
             {
                 EditDraft = EditDraft with
                 {
-                    RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove.Where(rs => !rs.Id.Equals(source.Id))]
+                    RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove.Where(rs => !rs.Id.Equals(rawSource.Id))]
                 };
             }
-            else if(_rawSources.Concat(EditDraft.RawSourcesToAdd).All(raw => raw.Id != source.Id))
+            else if(_rawSources.Concat(EditDraft.RawSourcesToAdd).All(raw => raw.Id != rawSource.Id))
             {
                 EditDraft = EditDraft with
                 {
-                    RawSourcesToAdd = [.. EditDraft.RawSourcesToAdd, source]
+                    RawSourcesToAdd = [.. EditDraft.RawSourcesToAdd, rawSource]
                 };
             }
         }
@@ -177,10 +177,10 @@ public sealed class Knowledge : BaseEntity
         switch (Status)
         {
             case KnowledgeStatus.Active:
-                RemoveSourceIfActiveStatus(rawSource);
+                RemoveSourceIfActiveStatus();
                 break;
             case KnowledgeStatus.Draft:
-                RemoveSourceIfDraftStatus(rawSource);
+                RemoveSourceIfDraftStatus();
                 break;
             default:
                 throw new InvalidOperationException("Knowledge should be Active or Draft");
@@ -188,34 +188,130 @@ public sealed class Knowledge : BaseEntity
 
         return;
 
-        void RemoveSourceIfDraftStatus(RawSource source)
+        void RemoveSourceIfDraftStatus()
         {
-            _rawSources.Remove(_rawSources.FirstOrDefault(raw => raw.Id == source.Id)!);
+            _rawSources.Remove(_rawSources.FirstOrDefault(raw => raw.Id == rawSource.Id)!);
         }
 
-        // TODO: Сделать проверку: не позволять удалить последний эелемент. At least one raw source;
-        void RemoveSourceIfActiveStatus(RawSource source)
+        void RemoveSourceIfActiveStatus()
         {
             EditDraft ??= new EditDraft();
 
-            if (EditDraft.RawSourcesToAdd.Any(raw => raw.Id == source.Id))
+            if (EditDraft.RawSourcesToAdd.Any(raw => raw.Id == rawSource.Id))
             {
                 EditDraft = EditDraft with
                 {
-                    RawSourcesToAdd = [.. EditDraft.RawSourcesToAdd .Where(raw => !raw.Id.Equals(source.Id))]
+                    RawSourcesToAdd = [.. EditDraft.RawSourcesToAdd .Where(raw => !raw.Id.Equals(rawSource.Id))]
                 };
             }
-            else  if (_rawSources.Any(raw => raw.Id == source.Id))
+            else  if (_rawSources.Any(raw => raw.Id == rawSource.Id))
             {
-                if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == source.Id))
+                if (EditDraft.RawSourcesToRemove.Any(raw => raw.Id == rawSource.Id))
                     return;
 
-                if(_rawSources.Count - EditDraft.RawSourcesToRemove.Count == 1)
+                if(_rawSources.Count - EditDraft.RawSourcesToRemove.Count + EditDraft.RawSourcesToAdd.Count == 1)
                     throw new InvalidOperationException("Knowledge should have at least one source");
 
                 EditDraft = EditDraft with
                 {
-                    RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove, source]
+                    RawSourcesToRemove = [.. EditDraft.RawSourcesToRemove, rawSource]
+                };
+            }
+        }
+    }
+
+    public void AddContent(string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        switch (Status)
+        {
+            case KnowledgeStatus.Active:
+                AddContentActive();
+                break;
+            case KnowledgeStatus.Draft:
+                AddContentDraftStatus();
+                break;
+            default:
+                throw new InvalidOperationException("Knowledge should be Active or Draft");
+        }
+
+        return;
+
+        void AddContentDraftStatus()
+        {
+            if (_content.Contains(content))
+                return;
+
+            _content.Add(content);
+        }
+
+        void AddContentActive()
+        {
+            EditDraft ??= new EditDraft();
+
+            if (EditDraft.ContentToRemove.Contains(content))
+            {
+                EditDraft = EditDraft with
+                {
+                    ContentToRemove = [.. EditDraft.ContentToRemove.Where(rs => !rs.Equals(content))]
+                };
+            }
+            else if(!_content.Concat(EditDraft.ContentToAdd).Contains(content))
+            {
+                EditDraft = EditDraft with
+                {
+                    ContentToAdd = [.. EditDraft.ContentToAdd, content]
+                };
+            }
+        }
+    }
+
+    public void RemoveContent(string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        switch (Status)
+        {
+            case KnowledgeStatus.Active:
+                RemoveContentActiveStatus();
+                break;
+            case KnowledgeStatus.Draft:
+                RemoveContentDraftStatus();
+                break;
+            default:
+                throw new InvalidOperationException("Knowledge should be Active or Draft");
+        }
+
+        return;
+
+        void RemoveContentDraftStatus()
+        {
+            _content.Remove(content);
+        }
+
+        void RemoveContentActiveStatus()
+        {
+            EditDraft ??= new EditDraft();
+
+            if (EditDraft.ContentToAdd.Contains(content))
+            {
+                EditDraft = EditDraft with
+                {
+                    ContentToAdd = [.. EditDraft.ContentToAdd.Where(raw => !raw.Equals(content))]
+                };
+            }
+            else  if (_content.Contains(content))
+            {
+                if (EditDraft.ContentToRemove.Contains(content))
+                    return;
+
+                if(_content.Count - EditDraft.ContentToRemove.Count + EditDraft.ContentToAdd.Count == 1)
+                    throw new InvalidOperationException("Knowledge should have at least one source");
+
+                EditDraft = EditDraft with
+                {
+                    ContentToRemove = [.. EditDraft.ContentToRemove, content]
                 };
             }
         }
@@ -224,15 +320,12 @@ public sealed class Knowledge : BaseEntity
     /// <summary>
     ///     Apply breaking changes.
     /// </summary>
-    // TODO: написать тест -> после успешного apply -> EditDraft = null
+    //
     public void ApplyEditDraft()
     {
         CheckActiveStatus();
 
-        if(EditDraft is null)
-            throw new InvalidOperationException($"No changes to apply");
-
-        if(EditDraft.IsEmpty())
+        if(EditDraft is null || EditDraft.IsEmpty())
             throw new InvalidOperationException($"No changes to apply");
 
         ApplyContent();
