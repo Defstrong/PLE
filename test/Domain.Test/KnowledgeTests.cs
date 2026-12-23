@@ -430,6 +430,34 @@ public class KnowledgeTests
         Assert.Throws<InvalidOperationException>(act);
     }
 
+    // 11) Status = Active -> cant remove last raw source.
+    // _rawSource = 1 && toRemove = 1 && toAdd = 1
+    [Fact]
+    public void RemoveLastRawSourceWhenToRemoveAndToAddIsNotEmpty_WithActiveStatus_InvalidOperationException()
+    {
+        // Arrange
+        // Create Knowledge
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText, new());
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+
+        // Create raw source
+        RawSource newRawSource = RawSource.Create(defaultText);
+        RawSource newRawSource2 = RawSource.Create(defaultText);
+        knowledge.AddRawSource(newRawSource);
+
+        statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
+
+        knowledge.AddRawSource(newRawSource2);
+        knowledge.RemoveRawSource(newRawSource);
+
+        // Act
+        var act = () => knowledge.RemoveRawSource(newRawSource2);
+
+        // Assert
+        Assert.Single(knowledge.EditDraft!.RawSourcesToRemove, newRawSource);
+        Assert.Single(knowledge.EditDraft!.RawSourcesToAdd, newRawSource2);
+    }
 
     // 1) Status != Active -> InvalidOperationException
     [Theory]
@@ -525,6 +553,7 @@ public class KnowledgeTests
         Assert.Single(knowledge.RawSources, newRawSource);
         Assert.Equal(knowledge.Title, defaultText2);
         Assert.Equal(knowledge.CoreIdea, defaultText2);
+        Assert.Null(knowledge.EditDraft);
     }
 
     // 1) Any Status -> Arguments is not null but empty -> ArgumentException;
