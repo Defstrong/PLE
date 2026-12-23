@@ -28,13 +28,13 @@ public record EditDraft
     /// </summary>
     public IReadOnlyCollection<string> ContentToAdd
     {
-        get => _contentToAdd;
+        get => _contentToAdd.AsReadOnly();
         init => _contentToAdd = [.. value];
     }
 
     public IReadOnlyCollection<string>  ContentToRemove
     {
-        get => _contentToRemove;
+        get => _contentToRemove.AsReadOnly();
         init => _contentToRemove = [.. value];
     }
 
@@ -43,13 +43,13 @@ public record EditDraft
     /// </summary>
     public IReadOnlyCollection<RawSource> RawSourcesToAdd
     {
-        get => _rawSourcesToAdd;
+        get => _rawSourcesToAdd.AsReadOnly();
         init => _rawSourcesToAdd = [.. value];
     }
 
     public IReadOnlyCollection<RawSource> RawSourcesToRemove
     {
-        get => _rawSourcesToRemove;
+        get => _rawSourcesToRemove.AsReadOnly();
         init => _rawSourcesToRemove = [.. value];
     }
 
