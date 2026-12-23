@@ -68,28 +68,31 @@ public sealed class Knowledge : BaseEntity
     }
 
     /// <summary>
-    ///     Changes the title and/or the core idea.
+    ///     Changes <see cref="Title"/>, <see cref="CoreIdea"/> and/or <see cref="WhenUsefully"/>.
     /// </summary>
     /// <remarks>
     ///     Draft: changes the knowledge directly.<br/>
     ///     Active: writes changes to <see cref="EditDraft"/>, the knowledge stays the same
     ///     until <see cref="ApplyEditDraft"/>.<br/>
-    ///     If both arguments are null, does nothing in any status.
+    ///     If all arguments are null, does nothing in any status.
     /// </remarks>
     /// <param name="title">New title, or null to keep the current one.</param>
     /// <param name="coreIdea">New core idea, or null to keep the current one.</param>
-    /// <exception cref="ArgumentException">Title or core idea is empty or whitespace.</exception>
+    /// <param name="whenUsefully">New description of when the knowledge is useful, or null to keep the current one.</param>
+    /// <exception cref="ArgumentException">Any passed argument is empty or whitespace.</exception>
     /// <exception cref="InvalidOperationException">Status is neither Active nor Draft.</exception>
     // Completed
-    public void MajorEdit(string? title = null, string? coreIdea = null)
+    public void MajorEdit(string? title = null, string? coreIdea = null, string? whenUsefully = null)
     {
-        if (title == null && coreIdea == null)
+        if (title == null && coreIdea == null && whenUsefully == null)
             return;
 
         if(title?.Trim().Length == 0)
             throw new ArgumentException("Title must not be empty or should be null");
         if(coreIdea?.Trim().Length == 0)
-            throw new ArgumentException("Core idea must not be empty or should be null");
+            throw new ArgumentException("CoreIdea must not be empty or should be null");
+        if(whenUsefully?.Trim().Length == 0)
+            throw new ArgumentException("WhenUsefully must not be empty or should be null");
 
         switch (Status)
         {
@@ -113,6 +116,7 @@ public sealed class Knowledge : BaseEntity
             {
                 Title = title ?? EditDraft.Title,
                 CoreIdea = coreIdea ?? EditDraft.CoreIdea,
+                WhenUsefully =  whenUsefully ?? EditDraft.WhenUsefully
             };
         }
 
@@ -120,6 +124,7 @@ public sealed class Knowledge : BaseEntity
         {
             Title = title ?? Title;
             CoreIdea = coreIdea ?? CoreIdea;
+            WhenUsefully = whenUsefully ?? WhenUsefully;
         }
     }
 
@@ -474,6 +479,7 @@ public sealed class Knowledge : BaseEntity
     ///     After approval changes go only through <see cref="EditDraft"/>.
     /// </remarks>
     /// <exception cref="InvalidOperationException">Status is not Draft, or title, core idea, content or raw sources are empty.</exception>
+    // Completed
     public void Approve()
     {
         if(Status != KnowledgeStatus.Draft)

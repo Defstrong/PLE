@@ -530,6 +530,8 @@ public class KnowledgeTests
         // Create Knowledge
         string defaultText = "Hello";
         string defaultText2 = "Hello2";
+        string defaultText3 = "Hello3";
+        string defaultText4 = "Hello4";
         Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
         statusProperty!.SetValue(knowledge, KnowledgeStatus.Active);
@@ -538,7 +540,7 @@ public class KnowledgeTests
 
         // fill EditDraft
         knowledge.AddRawSource(newRawSource);
-        knowledge.MajorEdit(defaultText2, defaultText2);
+        knowledge.MajorEdit(defaultText2, defaultText3, defaultText4);
 
         // Act
         var act = () => knowledge.ApplyEditDraft();
@@ -548,11 +550,13 @@ public class KnowledgeTests
         Assert.Single(knowledge.EditDraft!.RawSourcesToAdd, newRawSource);
         Assert.Equal(knowledge.Title, defaultText);
         Assert.Equal(knowledge.CoreIdea, defaultText);
+        Assert.Null(knowledge.WhenUsefully);
         act();
         // check Knowledge fields
         Assert.Single(knowledge.RawSources, newRawSource);
         Assert.Equal(knowledge.Title, defaultText2);
-        Assert.Equal(knowledge.CoreIdea, defaultText2);
+        Assert.Equal(knowledge.CoreIdea, defaultText3);
+        Assert.Equal(knowledge.WhenUsefully, defaultText4);
         Assert.Null(knowledge.EditDraft);
     }
 
@@ -578,10 +582,12 @@ public class KnowledgeTests
 
         var checkTitleAct = () => knowledge.MajorEdit(title: string.Empty);
         var checkCoreIdeaAct = () => knowledge.MajorEdit(coreIdea: string.Empty);
+        var checkWhenUsefullyAct = () => knowledge.MajorEdit(whenUsefully: string.Empty);
 
         // Assert
         Assert.Throws<ArgumentException>(checkTitleAct);
         Assert.Throws<ArgumentException>(checkCoreIdeaAct);
+        Assert.Throws<ArgumentException>(checkWhenUsefullyAct);
     }
 
 
@@ -611,6 +617,7 @@ public class KnowledgeTests
         Assert.Null(knowledge.EditDraft);
         Assert.Equal(knowledge.Title, defaultText);
         Assert.Equal(knowledge.CoreIdea, defaultText);
+        Assert.Null(knowledge.WhenUsefully);
     }
 
     // 3) Status not Active not Draft -> InvalidOperationException;
@@ -636,7 +643,7 @@ public class KnowledgeTests
         Assert.Throws<InvalidOperationException>(act);
     }
 
-    // 4) Status = Draft -> Correct Arguments -> change Title & CoreIdea directly;
+    // 4) Status = Draft -> Correct Arguments -> change Title, CoreIdea & WhenUsefully directly;
     [Fact]
     public void MajorEdit_DraftStatusCorrectArguments_ChangeTitleAndCoreIdeaDirectly()
     {
@@ -644,23 +651,27 @@ public class KnowledgeTests
         // Create Knowledge
         string defaultText = "Hello";
         string defaultText2 = "Hello2";
+        string defaultText3 = "Hello3";
+        string defaultText4 = "Hello4";
         Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
 
         RawSource newRawSource = RawSource.Create(defaultText);
 
         // Act
-        var act = () => knowledge.MajorEdit(defaultText2, defaultText2);
+        var act = () => knowledge.MajorEdit(defaultText2, defaultText3, defaultText4);
 
         // Assert
         Assert.Equal(knowledge.Title, defaultText);
         Assert.Equal(knowledge.CoreIdea, defaultText);
+        Assert.Null(knowledge.WhenUsefully);
         act();
         Assert.Equal(knowledge.Title, defaultText2);
-        Assert.Equal(knowledge.CoreIdea, defaultText2);
+        Assert.Equal(knowledge.CoreIdea, defaultText3);
+        Assert.Equal(knowledge.WhenUsefully, defaultText4);
     }
 
-    // 5) Status = Active -> Correct Arguments -> create EditDraft and change Title & CoreIdea there;
+    // 5) Status = Active -> Correct Arguments -> create EditDraft and change Title, CoreIdea & WhenUsefully there;
     [Fact]
     public void MajorEdit_ActiveStatusCorrectArguments_ChangeTitleAndCoreIdeaInEditDraft()
     {
@@ -668,7 +679,8 @@ public class KnowledgeTests
         // Create Knowledge
         string defaultText = "Hello";
         string defaultText2 = "Hello2";
-        string defaultText3 = "Hello2";
+        string defaultText3 = "Hello3";
+        string defaultText4 = "Hello4";
         Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
 
         var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
@@ -677,13 +689,16 @@ public class KnowledgeTests
         RawSource newRawSource = RawSource.Create(defaultText);
 
         // Act
-        var act = () => knowledge.MajorEdit(defaultText2, defaultText3);
+        var act = () => knowledge.MajorEdit(defaultText2, defaultText3, defaultText4);
 
         // Assert
         Assert.Null(knowledge.EditDraft);
         act();
         Assert.Equal(knowledge.EditDraft!.Title, defaultText2);
         Assert.Equal(knowledge.EditDraft!.CoreIdea, defaultText3);
+        Assert.Equal(knowledge.EditDraft!.WhenUsefully, defaultText4);
+        // knowledge is not changed until ApplyEditDraft
+        Assert.Null(knowledge.WhenUsefully);
     }
 
     // AddContent
