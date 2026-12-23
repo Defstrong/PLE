@@ -2,28 +2,21 @@ namespace Domain.Entities;
 
 public class BaseEntity
 {
-    private Guid _id;
-    private DateTime _createdAt;
+    // private Guid _id;
+    // private DateTime _createdAt;
     // private DateTime _updatedAt;
-    public Guid Id
+    protected BaseEntity()
     {
-        get
-        {
-            if (_id == Guid.Empty)
-                _id = Guid.NewGuid();
-            return _id;
-        }
+        DateTime now = CustomDateTime.Now;
+
+        Id = Guid.NewGuid();
+        CreatedAt = now;
+        UpdatedAt = now;
     }
 
-    public DateTime CreatedAt
-    {
-        get
-        {
-            if(_createdAt == DateTime.MinValue)
-                _createdAt = CustomDateTime.Now;
-            return _createdAt;
-        }
-    }
-
-    public DateTime UpdatedAt { get; set; }
+    // TODO: в настройке EF указать ValueGeneratedNever() для Id: его создаёт Domain,
+    // иначе EF примет новый RawSource за существующий (UPDATE вместо INSERT).
+    public Guid Id { get; private init; }
+    public DateTime CreatedAt { get; private init; }
+    public DateTime UpdatedAt { get; private set; }
 }
