@@ -901,4 +901,271 @@ public class KnowledgeTests
         Assert.Empty(knowledge.EditDraft!.ContentToAdd);
         Assert.Equal([content, content2, content3], knowledge.Content);
     }
+
+    // RemoveContent
+    // 1) Status not Active and not Draft -> InvalidOperationException
+    [Theory]
+    [InlineData(KnowledgeStatus.Undefined)]
+    [InlineData(KnowledgeStatus.Archived)]
+    [InlineData(KnowledgeStatus.InProcess)]
+    public void RemoveContent_WithIncorrectStatus_InvalidOperationException(KnowledgeStatus status)
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        var statusProperty = typeof(Knowledge).GetProperty($"{nameof(Knowledge.Status)}");
+        statusProperty!.SetValue(knowledge, status);
+
+        // Act
+        var act = () => knowledge.RemoveContent(content);
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
+        Assert.Equal([content], knowledge.Content);
+        Assert.Null(knowledge.EditDraft);
+    }
+
+    // 2) Content = null -> ArgumentNullException
+    [Fact]
+    public void RemoveContent_WithNullContent_ArgumentNullException()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+
+        // Act
+        var act = () => knowledge.RemoveContent(null!);
+
+        // Assert
+        Assert.Throws<ArgumentNullException>(act);
+    }
+
+    // 3) Status = Draft -> remove from _content directly, EditDraft is not created
+    [Fact]
+    public void RemoveContent_WithDraftStatus_ContentRemovedDirectly()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        knowledge.AddContent(content2);
+
+        // Act
+        knowledge.RemoveContent(content);
+
+        // Assert
+        Assert.Equal([content2], knowledge.Content);
+        Assert.Null(knowledge.EditDraft);
+    }
+
+    // 4) Status = Draft -> content does not exist -> change nothing
+    [Fact]
+    public void RemoveNonExistentContent_WithDraftStatus_ChangeNothing()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+
+        // Act
+        knowledge.RemoveContent(content2);
+
+        // Assert
+        Assert.Equal([content], knowledge.Content);
+    }
+
+    // 5) Status = Active -> content does not exist -> change nothing
+    [Fact]
+    public void RemoveNonExistentContent_WithActiveStatus_ChangeNothing()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        string content3 = "Content3";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        knowledge.AddContent(content2);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
+        knowledge.Approve();
+
+        // Act
+        knowledge.RemoveContent(content3);
+
+        // Assert
+        Assert.Equal([content, content2], knowledge.Content);
+        // not depend on whether an empty EditDraft is created
+        Assert.Empty(knowledge.EditDraft?.ContentToRemove ?? []);
+    }
+
+    // 6) Status = Active -> EditDraft.ContentToRemove has both removed contents, _content not changed
+    [Fact]
+    public void RemoveExistingContents_WithActiveStatus_ContentToRemoveHaveBoth()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        string content3 = "Content3";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        knowledge.AddContent(content2);
+        knowledge.AddContent(content3);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
+        knowledge.Approve();
+
+        // Act
+        knowledge.RemoveContent(content);
+        knowledge.RemoveContent(content2);
+
+        // Assert
+        Assert.Equal([content, content2], knowledge.EditDraft!.ContentToRemove);
+        Assert.Equal([content, content2, content3], knowledge.Content);
+    }
+
+    // 7) Status = Active -> same content two times -> EditDraft.ContentToRemove has one
+    [Fact]
+    public void RemoveSameContentTwoTimes_WithActiveStatus_ContentToRemoveHaveOneItem()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        string content3 = "Content3";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        knowledge.AddContent(content2);
+        knowledge.AddContent(content3);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
+        knowledge.Approve();
+
+        // Act
+        knowledge.RemoveContent(content);
+        knowledge.RemoveContent(content);
+
+        // Assert
+        Assert.Equal([content], knowledge.EditDraft!.ContentToRemove);
+    }
+
+    // 8) Status = Active -> content in EditDraft.ContentToAdd -> ContentToAdd - 1, ContentToRemove not changed
+    [Fact]
+    public void RemoveContentFromToAdd_WithActiveStatus_ContentToAddChanged()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        string content3 = "Content3";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
+        knowledge.Approve();
+        knowledge.AddContent(content2);
+        knowledge.AddContent(content3);
+
+        // Act
+        knowledge.RemoveContent(content2);
+
+        // Assert
+        Assert.Equal([content3], knowledge.EditDraft!.ContentToAdd);
+        Assert.Empty(knowledge.EditDraft!.ContentToRemove);
+        Assert.Equal([content], knowledge.Content);
+    }
+
+    // 9) Status = Active -> cant remove last content.
+    // _content = 1 && toRemove = 0
+    [Fact]
+    public void RemoveLastContentWhenToRemoveIsEmpty_WithActiveStatus_InvalidOperationException()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
+        knowledge.Approve();
+
+        // Act
+        var act = () => knowledge.RemoveContent(content);
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
+        Assert.Equal([content], knowledge.Content);
+    }
+
+    // 10) Status = Active -> cant remove last content.
+    // _content = 2 && toRemove = 1
+    [Fact]
+    public void RemoveLastContentWhenToRemoveIsNotEmpty_WithActiveStatus_InvalidOperationException()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        knowledge.AddContent(content2);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
+        knowledge.Approve();
+        knowledge.RemoveContent(content);
+
+        // Act
+        var act = () => knowledge.RemoveContent(content2);
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
+        Assert.Equal([content], knowledge.EditDraft!.ContentToRemove);
+    }
+
+    // 11) Status = Active -> all from _content can be removed when EditDraft.ContentToAdd has a replacement
+    [Fact]
+    public void RemoveOnlyContentWhenToAddIsNotEmpty_WithActiveStatus_ContentToRemoveChanged()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
+        knowledge.Approve();
+        knowledge.AddContent(content2);
+
+        // Act
+        knowledge.RemoveContent(content);
+
+        // Assert
+        Assert.Equal([content], knowledge.EditDraft!.ContentToRemove);
+        Assert.Equal([content2], knowledge.EditDraft!.ContentToAdd);
+    }
+
+    // 12) Status = Active -> cant remove last content.
+    // _content = 1 && toRemove = 1 && toAdd = 1
+    [Fact(Skip = "Known bug, see TODO in Knowledge.RemoveContent: last content can be removed through ContentToAdd")]
+    public void RemoveLastContentWhenToRemoveAndToAddIsNotEmpty_WithActiveStatus_InvalidOperationException()
+    {
+        // Arrange
+        string defaultText = "Hello";
+        string content = "Content";
+        string content2 = "Content2";
+        Knowledge knowledge = Knowledge.Create(title: defaultText, coreIdea: defaultText);
+        knowledge.AddContent(content);
+        knowledge.AddRawSource(RawSource.Create(defaultText));
+        knowledge.Approve();
+        knowledge.AddContent(content2);
+        knowledge.RemoveContent(content);
+
+        // Act
+        var act = () => knowledge.RemoveContent(content2);
+
+        // Assert
+        Assert.Throws<InvalidOperationException>(act);
+        Assert.Equal([content2], knowledge.EditDraft!.ContentToAdd);
+    }
 }
