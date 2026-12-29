@@ -1,4 +1,4 @@
-namespace Domain.Entities;
+namespace Domain.Common;
 
 public static class CustomDateTime
 {

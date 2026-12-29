@@ -1,4 +1,5 @@
-namespace Domain.Entities;
+using Domain.Common;
+namespace Domain.KnowledgeAggregate;
 
 public sealed class RawSource : BaseEntity
 {

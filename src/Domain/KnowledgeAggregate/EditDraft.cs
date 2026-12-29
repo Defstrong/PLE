@@ -1,12 +1,12 @@
-namespace Domain.Entities;
+namespace Domain.KnowledgeAggregate;
 
 public record EditDraft
 {
-    private List<string> _contentToAdd = [];
-    private List<string> _contentToRemove = [];
+    private readonly List<string> _contentToAdd = [];
+    private readonly List<string> _contentToRemove = [];
 
-    private List<RawSource> _rawSourcesToAdd = [];
-    private List<RawSource> _rawSourcesToRemove = [];
+    private readonly List<RawSource> _rawSourcesToAdd = [];
+    private readonly List<RawSource> _rawSourcesToRemove = [];
 
     /// <summary>
     ///     Just title.

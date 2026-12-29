@@ -1,6 +1,6 @@
-namespace Domain.Entities;
+namespace Domain.Common;
 
-public class BaseEntity
+public abstract class BaseEntity
 {
     // private Guid _id;
     // private DateTime _createdAt;

@@ -1,8 +1,10 @@
 using Domain.Enums;
+using Domain.Common;
+using Domain.KnowledgeAggregate.Events;
 
-namespace Domain.Entities.Aggregates;
+namespace Domain.KnowledgeAggregate;
 
-public sealed class Knowledge : BaseEntity
+public sealed class Knowledge : AggregateRoot
 {
     private List<string> _content = [];
     private List<RawSource> _rawSources = [];
@@ -141,6 +143,8 @@ public sealed class Knowledge : BaseEntity
         CheckActiveStatus();
 
         Status = KnowledgeStatus.Archived;
+
+        Raise(new KnowledgeArchived(Id));
     }
 
     /// <summary>
@@ -157,6 +161,8 @@ public sealed class Knowledge : BaseEntity
             throw new InvalidOperationException("That is not archived");
 
         Status = KnowledgeStatus.Active;
+
+        Raise(new KnowledgeRestored(Id));
     }
 
     /// <summary>
@@ -430,6 +436,8 @@ public sealed class Knowledge : BaseEntity
 
         EditDraft = null;
 
+        Raise(new KnowledgeEdited(Id));
+
         return;
 
         void ApplyRawSources()
@@ -493,6 +501,8 @@ public sealed class Knowledge : BaseEntity
             throw new InvalidOperationException($"{nameof(RawSources)} must not be empty");
 
         Status = KnowledgeStatus.Active;
+
+        Raise(new KnowledgeApproved(Id));
     }
 
     /// <summary>
