@@ -7,11 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Common\" />
-    <Folder Include="Knowledge\Approve\" />
-    <Folder Include="Knowledge\Archive\" />
-    <Folder Include="Knowledge\Create\" />
-    <Folder Include="Knowledge\GetKnowledge\" />
+    <Folder Include="KnowledgeUseCases\Queries\GetKnowledge\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="12.5.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Domain\Domain.csproj" />
   </ItemGroup>
 
 </Project>
