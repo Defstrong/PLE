@@ -5,7 +5,7 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{5A1C7F30-5461-4FE1-A20B-4A5AE562D254}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PersonalLearningEngine", "src\Api\PersonalLearningEngine.csproj", "{E021B5F8-9B10-43FD-BD40-7150E1AD627B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Api", "src\Api\Api.csproj", "{E021B5F8-9B10-43FD-BD40-7150E1AD627B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "src\Infrastructure\Infrastructure.csproj", "{014AF1F6-4D8E-4E4C-9993-930D627C23CC}"
 EndProject
