@@ -49,6 +49,8 @@ public sealed class Knowledge : AggregateRoot
     /// </summary>
     public IReadOnlyCollection<RawSource> RawSources => _rawSources.AsReadOnly();
 
+    private Knowledge() {}
+
     /// <summary>
     ///     Creates new knowledge in the Draft status.
     /// </summary>
@@ -163,6 +165,19 @@ public sealed class Knowledge : AggregateRoot
         Status = KnowledgeStatus.Active;
 
         Raise(new KnowledgeRestored(Id));
+    }
+
+
+    /// <summary>
+    ///     Adds a raw source. Sources are compared by Id.
+    /// </summary>
+    // TODO: Add tests and XML comments;
+    public void AddRawSource(in IReadOnlyCollection<RawSource> rawSources)
+    {
+        foreach (var rawSource in rawSources)
+        {
+            AddRawSource(rawSource);
+        }
     }
 
     /// <summary>
@@ -285,6 +300,16 @@ public sealed class Knowledge : AggregateRoot
                 };
             }
         }
+    }
+
+    /// <summary>
+    ///     Adds a content item. Items are compared by exact text.
+    /// </summary>
+    // TODO: Add tests and XML comments;
+    public void AddContent(in IReadOnlyCollection<string> contents)
+    {
+        foreach (var content in contents)
+            AddContent(content);
     }
 
     /// <summary>
@@ -471,8 +496,8 @@ public sealed class Knowledge : AggregateRoot
     ///     Does nothing if there is no open draft.
     /// </remarks>
     /// <exception cref="InvalidOperationException">Status is not Active.</exception>
-    // Completed
-    public void CancleEditDraft()
+    // TODO: дополнить логику.
+    public void CancelEditDraft()
     {
         CheckActiveStatus();
 
